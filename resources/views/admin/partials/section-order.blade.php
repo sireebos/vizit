@@ -1,12 +1,17 @@
 {{-- Section Ordering (Drag & Drop) --}}
-<div class="bg-white rounded-lg shadow-md mb-6 overflow-hidden collapsible-wrapper">
-    <button type="button" class="section-toggle w-full px-6 py-4 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition" data-target="sortable-sections-wrapper">
-        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
-            <i class="fas fa-sort mr-2 text-blue-500"></i>Section Order
+<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs mb-6 overflow-hidden collapsible-wrapper transition-all duration-200 hover:border-slate-300">
+    <button type="button" class="section-toggle w-full px-6 py-4 flex justify-between items-center bg-slate-50/80 hover:bg-slate-100/90 border-b border-slate-100 transition" data-target="sortable-sections-wrapper">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center mr-3 text-sm">
+                <i class="fas fa-sort-amount-down"></i>
+            </span>
+            <span>Section Display Order</span>
         </h2>
-        <div class="flex items-center gap-4">
-            <span class="text-sm text-gray-500">Drag and drop to reorder</span>
-            <i class="fas fa-chevron-down toggle-icon transition-transform duration-300"></i>
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-500 font-medium hidden sm:inline">Drag & Drop Reorder</span>
+            <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-400 flex items-center justify-center text-xs">
+                <i class="fas fa-chevron-down toggle-icon transition-transform duration-300"></i>
+            </span>
         </div>
     </button>
     
@@ -20,24 +25,24 @@
         @endphp
         
         @foreach($orderedSections as $index => $sectionKey)
-            <div class="sortable-item flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200 cursor-move hover:bg-gray-100 transition-colors" 
+            <div class="sortable-item flex items-center p-3.5 bg-white rounded-xl border border-slate-200 cursor-move hover:border-amber-400 hover:bg-amber-50/20 transition-all shadow-2xs" 
                  data-section="{{ $sectionKey }}">
                 <input type="hidden" name="section_order[]" value="{{ $sectionKey }}">
-                <div class="flex-shrink-0 mr-3 text-gray-400">
-                    <i class="fas fa-grip-vertical text-lg"></i>
+                <div class="flex-shrink-0 mr-3 text-slate-400 hover:text-amber-500 transition-colors">
+                    <i class="fas fa-grip-vertical text-base"></i>
                 </div>
                 <div class="flex-grow">
-                    <span class="font-medium text-gray-700">{{ $sectionLabels[$sectionKey] ?? ucwords(str_replace('_', ' ', $sectionKey)) }}</span>
+                    <span class="font-bold text-xs sm:text-sm text-slate-800">{{ $sectionLabels[$sectionKey] ?? ucwords(str_replace('_', ' ', $sectionKey)) }}</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                    <span class="order-number text-xs text-gray-400 mr-2">#{{ $index + 1 }}</span>
+                    <span class="order-number text-[11px] font-bold text-slate-400 mr-2 bg-slate-100 px-2 py-0.5 rounded-md">#{{ $index + 1 }}</span>
                     @php 
                         // Check visibility: use actual data if exists, otherwise use default (true)
                         $isVisible = isset($sectionsData[$sectionKey]['visible']) 
                             ? (bool)$sectionsData[$sectionKey]['visible'] 
                             : ($defaultSections[$sectionKey]['visible'] ?? true);
                     @endphp
-                    <span class="px-2 py-1 text-xs rounded {{ $isVisible ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                    <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg border {{ $isVisible ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200' }}">
                         {{ $isVisible ? 'Visible' : 'Hidden' }}
                     </span>
                 </div>

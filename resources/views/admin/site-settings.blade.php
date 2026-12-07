@@ -3,37 +3,67 @@
 @section('content')
 @include('admin.partials.sidebar')
 
-<div class="ml-64 min-h-screen bg-gray-50 py-8">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900">Site Settings</h1>
-      <p class="mt-2 text-gray-600">Manage logo, header, footer and social media settings</p>
-    </div>
+<div class="lg:ml-64 min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+  <div class="max-w-6xl mx-auto space-y-6">
 
-    @if (session('status'))
-      <div class="mb-6 bg-green-50 text-green-800 border border-green-200 px-4 py-3 rounded">{{ session('status') }}</div>
-    @endif
-
-    @if (session('error'))
-      <div class="mb-6 bg-red-50 text-red-800 border border-red-200 px-4 py-3 rounded">{{ session('error') }}</div>
-    @endif
-
-    <!-- Global Reset to Defaults -->
-    <div class="bg-red-50 border border-red-200 rounded-lg shadow p-6 mb-8">
-      <div class="flex items-start justify-between">
-        <div>
-          <h2 class="text-xl font-semibold text-red-800 flex items-center">
-            <i class="fas fa-exclamation-triangle mr-2"></i>Reset All Pages to Default
-          </h2>
-          <p class="text-sm text-red-600 mt-1">This will reset ALL page settings (Home, About, Rooms, Restaurant, Contact, Services, Explore, Gallery, Search, Terms) to their default values. This action cannot be undone.</p>
+    <!-- Top Command Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200/80">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">Site Configuration</span>
         </div>
-        <button type="button" onclick="openResetModal()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors flex items-center">
-          <i class="fas fa-undo mr-2"></i>Reset All Pages
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Site & Global Settings</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Manage logo, navigation menus, footer details, newsletter styling, currencies, and SEO tracking</p>
+      </div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="{{ url('/') }}" target="_blank" 
+           class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+          <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+          <span>View Public Site</span>
+        </a>
+        <button type="submit" form="site-settings-form" 
+                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all shadow-sm flex items-center gap-2">
+          <i class="fas fa-save"></i>
+          <span>Save Changes</span>
         </button>
       </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.site-settings.update') }}" class="space-y-8" enctype="multipart/form-data">
+    @if (session('status'))
+      <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+        <i class="fas fa-check-circle text-emerald-500"></i>
+        <span>{{ session('status') }}</span>
+      </div>
+    @endif
+
+    @if (session('error'))
+      <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+        <i class="fas fa-exclamation-circle text-rose-500"></i>
+        <span>{{ session('error') }}</span>
+      </div>
+    @endif
+
+    <!-- Global Reset to Defaults -->
+    <div class="bg-white rounded-2xl border border-rose-200/80 shadow-2xs p-5 transition-all hover:border-rose-300">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-rose-800 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs">
+              <i class="fas fa-exclamation-triangle"></i>
+            </span>
+            <span>Reset All Pages to Factory Defaults</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">This will restore default settings across all pages (Home, About, Rooms, Restaurant, Contact, Services, Explore, Gallery, Search, Terms). Action requires password confirmation.</p>
+        </div>
+        <button type="button" onclick="openResetModal()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition shadow-2xs shrink-0 flex items-center gap-1.5">
+          <i class="fas fa-undo text-xs"></i>
+          <span>Reset All Pages</span>
+        </button>
+      </div>
+    </div>
+
+    <form id="site-settings-form" method="POST" action="{{ route('admin.site-settings.update') }}" class="space-y-6" enctype="multipart/form-data">
       @csrf
 
       <!-- Logo & Branding -->
@@ -55,6 +85,44 @@
           </div>
           <div>
             @include('admin.partials.image-upload-field', ['name' => 'site_favicon', 'label' => 'Favicon', 'value' => $settings->site_favicon ?: ''])
+          </div>
+        </div>
+        
+        <!-- Logo Size Settings -->
+        <div class="mt-6 pt-6 border-t border-gray-200">
+          <h3 class="text-lg font-medium text-gray-800 mb-4"><i class="fas fa-expand-arrows-alt mr-2 text-blue-500"></i>Logo Size Settings</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Header Logo Size -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-semibold text-gray-700 mb-3">Header Logo</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Width (px)</label>
+                  <input type="number" name="header_logo_width" value="{{ old('header_logo_width', $settings->header_logo_width ?: 150) }}" min="50" max="500" class="w-full border rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Height (px)</label>
+                  <input type="number" name="header_logo_height" value="{{ old('header_logo_height', $settings->header_logo_height) }}" min="20" max="200" placeholder="Auto" class="w-full border rounded px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 mt-2">Leave height empty for auto-scaling</p>
+            </div>
+            
+            <!-- Footer Logo Size -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-semibold text-gray-700 mb-3">Footer Logo</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Width (px)</label>
+                  <input type="number" name="footer_logo_width" value="{{ old('footer_logo_width', $settings->footer_logo_width ?: 120) }}" min="50" max="500" class="w-full border rounded px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Height (px)</label>
+                  <input type="number" name="footer_logo_height" value="{{ old('footer_logo_height', $settings->footer_logo_height) }}" min="20" max="200" placeholder="Auto" class="w-full border rounded px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 mt-2">Leave height empty for auto-scaling</p>
+            </div>
           </div>
         </div>
         </div>
@@ -534,8 +602,8 @@
         </div>
 
         <!-- Live Preview -->
-        <div class="mt-6 p-6 bg-gray-800 rounded-lg">
-          <h4 class="text-sm font-semibold text-white mb-4"><i class="fas fa-eye mr-2"></i>Live Preview</h4>
+        <div class="mt-6 p-6 bg-slate-50 border border-slate-200 rounded-xl">
+          <h4 class="text-sm font-semibold text-slate-800 mb-4"><i class="fas fa-eye mr-2 text-amber-500"></i>Live Preview</h4>
           <div class="flex justify-center">
             <div id="subscribe-preview" class="subscribe-preview-container">
               <!-- Preview will be rendered here by JS -->
@@ -742,11 +810,30 @@
         </div>
       </div>
 
-      <div class="flex justify-end">
-        <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700">Save Settings</button>
+      <!-- Bottom Sticky / Action Bar -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-200/80">
+        <a href="{{ url('/') }}" target="_blank" 
+           class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+          <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+          <span>Preview Public Site</span>
+        </a>
+        <button type="submit" 
+                class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-sm flex items-center gap-2">
+          <i class="fas fa-save"></i>
+          <span>Save Site Settings</span>
+        </button>
       </div>
     </form>
   </div>
+</div>
+
+<!-- Floating Action Button for Instant Save -->
+<div class="fixed bottom-6 right-6 z-40">
+  <button type="submit" form="site-settings-form" 
+          class="px-5 py-3 rounded-2xl bg-slate-900/95 hover:bg-slate-900 text-amber-400 hover:text-amber-300 font-bold text-xs tracking-wide shadow-xl backdrop-blur-sm border border-slate-800 flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
+    <i class="fas fa-save text-sm"></i>
+    <span>Save Site Settings</span>
+  </button>
 </div>
 
 <script>

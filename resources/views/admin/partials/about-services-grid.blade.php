@@ -1,12 +1,12 @@
-<div class="bg-white rounded-lg shadow-md mb-6 overflow-hidden collapsible-wrapper">
-  <button type="button" class="section-toggle w-full px-6 py-4 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition" data-target="about-services-grid-section">
+<div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs mb-6 overflow-hidden collapsible-wrapper transition-all duration-200 hover:border-slate-300">
+  <button type="button" class="section-toggle w-full px-6 py-4 flex justify-between items-center bg-slate-50/80 hover:bg-slate-100/90 transition" data-target="about-services-grid-section">
     <h2 class="text-xl font-semibold text-gray-800 flex items-center">
       <i class="fas fa-grip-horizontal mr-2 text-cyan-600"></i>Services Grid Section
     </h2>
     <div class="flex items-center gap-4">
       <label class="inline-flex items-center text-sm" onclick="event.stopPropagation();">
         <input type="hidden" name="sections[services_grid][visible]" value="0">
-        <input type="checkbox" name="sections[services_grid][visible]" value="1" {{ ($sectionsData['services_grid']['visible'] ?? true) ? 'checked' : '' }} class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+        <input type="checkbox" name="sections[services_grid][visible]" value="1" {{ ($sectionsData['services_grid']['visible'] ?? true) ? 'checked' : '' }} class="mr-2 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
         <span class="text-gray-600">Show</span>
       </label>
       <i class="fas fa-chevron-down toggle-icon transition-transform duration-300"></i>

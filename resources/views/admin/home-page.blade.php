@@ -3,21 +3,44 @@
 @section('content')
 @include('admin.partials.sidebar')
 
-<div class="ml-64 min-h-screen bg-gray-50 py-8">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900">Home Page Editor</h1>
-      <p class="mt-2 text-gray-600">Edit content and toggle sections on/off</p>
+<div class="lg:ml-64 min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Top Command Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200/80">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">Home Showcase</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Home Page Editor</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Customize hero banner slider, suites preview, video showcase, and dining presentations</p>
+      </div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="{{ url('/') }}" target="_blank" 
+           class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+          <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+          <span>View Public Home</span>
+        </a>
+        <button type="submit" form="home-page-form" 
+                class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all shadow-sm flex items-center gap-2">
+          <i class="fas fa-save"></i>
+          <span>Save Changes</span>
+        </button>
+      </div>
     </div>
 
     @if (session('status'))
-      <div class="mb-6 bg-green-50 text-green-800 border border-green-200 px-4 py-3 rounded">{{ session('status') }}</div>
+      <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+        <i class="fas fa-check-circle text-emerald-500"></i>
+        <span>{{ session('status') }}</span>
+      </div>
     @endif
 
     <!-- Reset to Defaults -->
     @include('admin.partials.reset-button', ['resetRoute' => route('admin.home-page.reset')])
 
-    <form method="POST" action="{{ route('admin.home-page.update') }}" class="space-y-8" enctype="multipart/form-data">
+    <form id="home-page-form" method="POST" action="{{ route('admin.home-page.update') }}" class="space-y-6" enctype="multipart/form-data">
       @csrf
 
       <!-- Page Styles Section -->
@@ -360,11 +383,30 @@
       <!-- RESTAURANTS SECTION -->
       @include('admin.partials.home-restaurants', ['home' => $home, 'sectionsData' => $sectionsData])
 
-      <div class="flex justify-end">
-        <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700">Save Changes</button>
+      <!-- Bottom Sticky / Action Bar -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-200/80">
+        <a href="{{ url('/') }}" target="_blank" 
+           class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+          <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+          <span>Preview Public Home</span>
+        </a>
+        <button type="submit" 
+                class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-sm flex items-center gap-2">
+          <i class="fas fa-save"></i>
+          <span>Save Home Settings</span>
+        </button>
       </div>
     </form>
   </div>
+</div>
+
+<!-- Floating Action Button for Instant Save -->
+<div class="fixed bottom-6 right-6 z-40">
+  <button type="submit" form="home-page-form" 
+          class="px-5 py-3 rounded-2xl bg-slate-900/95 hover:bg-slate-900 text-amber-400 hover:text-amber-300 font-bold text-xs tracking-wide shadow-xl backdrop-blur-sm border border-slate-800 flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
+    <i class="fas fa-save text-sm"></i>
+    <span>Save Home Settings</span>
+  </button>
 </div>
 
 <script>

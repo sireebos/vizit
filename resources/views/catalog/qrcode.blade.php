@@ -3,248 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code - {{ $settings->site_name ?? config('app.name') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --primary-color: #b59f6a;
-            --dark-bg: #1a1a2e;
-            --card-bg: #16213e;
-            --text-light: #eee;
-            --text-muted: #aaa;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f0f23 100%);
-            min-height: 100vh;
-            color: var(--text-light);
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .header-section {
-            background: linear-gradient(135deg, var(--card-bg) 0%, var(--dark-bg) 100%);
-            padding: 20px;
-            text-align: center;
-            border-bottom: 3px solid var(--primary-color);
-        }
-        
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-        
-        .main-content {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
-        }
-        
-        .qr-container {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 40px;
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-        }
-        
-        .qr-title {
-            color: var(--primary-color);
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        
-        .qr-subtitle {
-            color: var(--text-muted);
-            margin-bottom: 30px;
-        }
-        
-        .qr-code-wrapper {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            display: inline-block;
-            margin-bottom: 30px;
-        }
-        
-        #qrcode {
-            display: flex;
-            justify-content: center;
-        }
-        
-        .qr-url {
-            background: rgba(0,0,0,0.3);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            word-break: break-all;
-        }
-        
-        .qr-url a {
-            color: var(--primary-color);
-            text-decoration: none;
-        }
-        
-        .btn-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        
-        .btn-action {
-            padding: 12px 25px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .btn-primary-custom {
-            background: var(--primary-color);
-            color: #000;
-        }
-        
-        .btn-primary-custom:hover {
-            background: #a08c5a;
-            color: #000;
-            transform: translateY(-2px);
-        }
-        
-        .btn-secondary-custom {
-            background: transparent;
-            border: 2px solid var(--primary-color);
-            color: var(--primary-color);
-        }
-        
-        .btn-secondary-custom:hover {
-            background: var(--primary-color);
-            color: #000;
-        }
-        
-        .footer-section {
-            background: var(--card-bg);
-            padding: 15px;
-            text-align: center;
-            border-top: 2px solid var(--primary-color);
-        }
-        
-        .footer-section p {
-            color: var(--text-muted);
-            margin: 0;
-            font-size: 0.9rem;
-        }
-        
-        .footer-section a {
-            color: var(--primary-color);
-        }
-        
-        @media print {
-            body {
-                background: white !important;
+    <title>Room Service QR Code — {{ $settings->site_name ?? 'Vizit Hotel & Suites' }}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pitch: '#000000',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
             }
-            
-            .header-section, .footer-section, .btn-actions {
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        @media print {
+            .no-print {
                 display: none !important;
             }
-            
-            .main-content {
-                padding: 0;
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
             }
-            
-            .qr-container {
-                box-shadow: none;
-                background: white;
-                color: #333;
-            }
-            
-            .qr-title {
-                color: #333;
-            }
-            
-            .qr-subtitle, .qr-url {
-                color: #666;
-                background: #f5f5f5;
+            .qr-stand {
+                border: 2px solid #000 !important;
+                box-shadow: none !important;
+                margin: 0 auto !important;
+                max-width: 100% !important;
             }
         }
     </style>
 </head>
-<body>
-    <!-- Header -->
-    <div class="header-section">
-        <a href="{{ route('catalog.index') }}" style="text-decoration: none;">
-            <span class="logo-text"><i class="fas fa-arrow-left me-2"></i>{{ $settings->site_name ?? 'Vizit Hotel & Suites' }}</span>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <!-- Top Action Ribbon (Hidden when printing) -->
+    <div class="no-print mb-8 flex items-center gap-3">
+        <a href="{{ route('catalog.index') }}" class="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white transition-colors">
+            ← Back to Digital Catalog
         </a>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 text-xs font-black transition-colors shadow-lg shadow-amber-500/20 flex items-center gap-2">
+            <span>🖨️ Print Desk Display</span>
+        </button>
     </div>
-    
-    <!-- Main Content -->
-    <div class="main-content">
-        <div class="qr-container">
-            <h1 class="qr-title"><i class="fas fa-qrcode me-2"></i>Scan to View Menu</h1>
-            <p class="qr-subtitle">Point your phone camera at the QR code to access our digital menu</p>
-            
-            <div class="qr-code-wrapper">
-                <div id="qrcode"></div>
-            </div>
-            
-            <div class="qr-url">
-                <i class="fas fa-link me-2"></i>
-                <a href="{{ $catalogUrl }}" target="_blank">{{ $catalogUrl }}</a>
-            </div>
-            
-            <div class="btn-actions">
-                <button onclick="window.print()" class="btn-action btn-primary-custom">
-                    <i class="fas fa-print"></i> Print QR Code
-                </button>
-                <button onclick="downloadQR()" class="btn-action btn-secondary-custom">
-                    <i class="fas fa-download"></i> Download
-                </button>
-                <a href="{{ route('catalog.index') }}" class="btn-action btn-secondary-custom">
-                    <i class="fas fa-arrow-left"></i> Back to Menu
-                </a>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Footer -->
-    <div class="footer-section">
-        <p>&copy; {{ date('Y') }} {{ $settings->site_name ?? 'Vizit Hotel & Suites' }} · <a href="{{ url('/') }}">{{ request()->getHost() }}</a></p>
-    </div>
-    
-    <!-- QRCode.js Library -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script>
-        // Generate QR Code
-        const qrcode = new QRCode(document.getElementById("qrcode"), {
-            text: "{{ $catalogUrl }}",
-            width: 250,
-            height: 250,
-            colorDark: "#1a1a2e",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-        });
+
+    <!-- Printable In-Room Desk Stand / Plaque -->
+    <div class="qr-stand w-full max-w-md bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 sm:p-10 shadow-2xl text-center space-y-8 relative overflow-hidden">
         
-        // Download QR Code
-        function downloadQR() {
-            const canvas = document.querySelector('#qrcode canvas');
-            if (canvas) {
-                const link = document.createElement('a');
-                link.download = 'menu-qrcode.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            }
-        }
-    </script>
+        <!-- Gold Accent Line -->
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600"></div>
+
+        <!-- Hotel Brand -->
+        <div class="space-y-2">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 font-black text-xl mx-auto">
+                V
+            </div>
+            <h1 class="text-2xl font-black tracking-tight text-white uppercase">
+                VIZIT HOTEL & SUITES
+            </h1>
+            <p class="text-xs font-bold tracking-widest text-amber-500 uppercase">
+                24/7 Digital Room Service & Bar
+            </p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="space-y-1">
+            <p class="text-sm font-bold text-zinc-200">
+                Scan with your phone camera
+            </p>
+            <p class="text-xs text-zinc-400">
+                To view our gourmet food menu, cellar drinks, and order directly to your room.
+            </p>
+        </div>
+
+        <!-- High-Resolution QR Code Frame -->
+        <div class="p-6 bg-white rounded-2xl shadow-xl border-4 border-amber-500/30 inline-block">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data={{ urlencode(route('catalog.index')) }}" 
+                 alt="Catalog QR Code" 
+                 class="w-56 h-56 mx-auto object-contain">
+        </div>
+
+        <!-- Direct Contact Footer -->
+        <div class="pt-4 border-t border-zinc-800 space-y-1 text-xs text-zinc-400">
+            <p class="font-bold text-zinc-300">Front Desk & Room Service Hotline:</p>
+            <p class="font-mono text-amber-400 font-bold text-sm">+234 816 325 9205</p>
+            <p class="text-[10px] text-zinc-500 mt-2">Namuna Street off Godwin Abbe Way, Benin City, Edo State</p>
+        </div>
+
+    </div>
+
 </body>
 </html>

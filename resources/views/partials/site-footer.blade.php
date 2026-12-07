@@ -1,334 +1,141 @@
-<div class="section padding-top z-bigger">
-		<div class="container">
-			<div class="row justify-content-center padding-bottom-smaller">
-				<div class="col-md-10 col-lg-8">
-					<div class="subtitle with-line text-center mb-4">{{ $siteSettings->footer_subtitle ?? 'get in touch' }}</div>
-					<h3 class="text-center padding-bottom-small">{{ $siteSettings->footer_title ?? 'drop us a line' }}</h3>
-				</div>
-				<div class="section clearfix"></div>
-				<div class="col-md-6 col-lg-5">
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Address:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->footer_address ?? $settings->address ?? 'Benin City, Edo State, Nigeria' }}</p>
-						</div>
-					</div>
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Email:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->footer_email ?? $settings->email ?? 'info@vizithotel.com' }}</p>
-						</div>
-					</div>
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Check-In:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->check_in_time ?? $settings->check_in_time ?? '14:00 pm' }}</p>
-						</div>
-					</div>
-				</div>
-				<div class="col-md-6 col-lg-5">
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Phone:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->footer_phone ?? $settings->phone ?? '+965 1234 5678' }}</p>
-						</div>
-					</div>
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Website:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->footer_website ?? $siteSettings->site_name ?? $settings->site_name ?? 'Vizit Hotel & Suites' }}</p>
-						</div>
-					</div>
-					<div class="address">
-						<div class="address-in text-left">
-							<p class="color-black">Check-Out:</p>
-						</div>
-						<div class="address-in text-right">
-							<p>{{ $siteSettings->check_out_time ?? $settings->check_out_time ?? '11:00 am' }}</p>
-						</div>
-					</div>
-				</div>
-				<div class="section clearfix"></div>
-				<div class="col-md-10 text-center mt-5" data-scroll-reveal="enter bottom move 50px over 0.7s after 0.2s">
-					<p class="mb-0"><em>available at: {{ $siteSettings->opening_hours ?? $settings->opening_hours ?? '8am - 10pm' }}</em></p>
-					<h2 class="text-opacity">{{ $siteSettings->footer_phone ?? $settings->phone ?? '+965 1234 5678' }}</h2>
-				</div>
-			</div>
-			<div class="row justify-content-center">
-				<div class="col-md-10 col-lg-8">
-					@if($siteSettings->subscribe_show_section ?? true)
-					@php
-						$subStyle = $siteSettings->subscribe_style ?? 'classic';
-						$subTitle = $siteSettings->subscribe_title ?? '';
-						$subSubtitle = $siteSettings->subscribe_subtitle ?? '';
-						$subPlaceholder = $siteSettings->subscribe_placeholder ?? 'your email here';
-						$subBtnText = $siteSettings->subscribe_button ?? 'subscribe';
-						
-						// Input styling
-						$inputBg = $siteSettings->subscribe_input_bg ?? '#212121';
-						$inputText = $siteSettings->subscribe_input_text ?? '#ffffff';
-						$inputBorder = $siteSettings->subscribe_input_border ?? '#333333';
-						$inputRadius = $siteSettings->subscribe_input_border_radius ?? '0';
-						
-						// Button styling
-						$btnBg = $siteSettings->subscribe_btn_bg ?? '#000000';
-						$btnText = $siteSettings->subscribe_btn_text ?? '#ffffff';
-						$btnHoverBg = $siteSettings->subscribe_btn_hover_bg ?? '#333333';
-						$btnHoverText = $siteSettings->subscribe_btn_hover_text ?? '#ffffff';
-						$btnRadius = $siteSettings->subscribe_btn_border_radius ?? '0';
-						$btnIcon = $siteSettings->subscribe_btn_icon ?? '';
-						$btnIconOnly = $siteSettings->subscribe_btn_icon_only ?? false;
-						
-						// Container styling
-						$containerBg = $siteSettings->subscribe_container_bg ?? '#1a1a1a';
-						$containerShadow = $siteSettings->subscribe_container_shadow ?? 'large';
-						
-						// Shadow mapping
-						$shadows = [
-							'none' => 'none',
-							'small' => '0 2px 8px rgba(0,0,0,0.2)',
-							'medium' => '0 4px 15px rgba(0,0,0,0.3)',
-							'large' => '0 6px 25px rgba(0,0,0,0.6)',
-							'glow' => '0 0 30px rgba(255,255,255,0.1)'
-						];
-						$shadow = $shadows[$containerShadow] ?? $shadows['large'];
-						
-						// Style-specific classes
-						$styleClass = '';
-						$inputExtraStyle = '';
-						$btnExtraStyle = '';
-						
-						if ($subStyle === 'minimal') {
-							$inputExtraStyle = 'background-color: transparent !important; border: none !important; border-bottom: 2px solid ' . $inputBorder . ' !important; border-radius: 0 !important;';
-							$btnExtraStyle = 'background-color: transparent !important; border: 2px solid ' . $btnBg . ' !important;';
-						} elseif ($subStyle === 'glassmorphism') {
-							$styleClass = 'glassmorphism-subscribe';
-							$inputExtraStyle = 'background: rgba(255,255,255,0.1) !important; backdrop-filter: blur(10px);';
-						} elseif ($subStyle === 'gradient') {
-							$btnExtraStyle = 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;';
-						} elseif ($subStyle === 'pill') {
-							$inputRadius = '50px';
-							$btnRadius = '50px';
-						}
-					@endphp
-					
-					@if($subTitle || $subSubtitle)
-					<div class="text-center mb-3">
-						@if($subTitle)
-						<div class="subscribe-title" style="color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 5px;">{{ $subTitle }}</div>
-						@endif
-						@if($subSubtitle)
-						<div class="subscribe-subtitle" style="color: #aaa; font-size: 13px;">{{ $subSubtitle }}</div>
-						@endif
-					</div>
-					@endif
-					
-					<div class="subscribe-home subscribe-{{ $subStyle }} {{ $styleClass }}" style="background-color: {{ $containerBg }}; box-shadow: {{ $shadow }};">
-						<input type="email" id="subscribe-email" placeholder="{{ $subPlaceholder }}" required 
-							style="background-color: {{ $inputBg }}; color: {{ $inputText }}; border: 1px solid {{ $inputBorder }}; border-radius: {{ $inputRadius }}; {{ $inputExtraStyle }}">
-						<button type="button" id="subscribe-btn" data-lang="en"
-							style="background-color: {{ $btnBg }}; color: {{ $btnText }}; border-radius: {{ $btnRadius }}; {{ $btnExtraStyle }}"
-							data-hover-bg="{{ $btnHoverBg }}" data-hover-text="{{ $btnHoverText }}" data-original-bg="{{ $btnBg }}" data-original-text="{{ $btnText }}">
-							@if($btnIcon)<i class="fas {{ $btnIcon }} {{ !$btnIconOnly ? 'mr-1' : '' }}"></i>@endif
-							@if(!$btnIconOnly){{ $subBtnText }}@endif
-						</button>
-					</div>
-					<div id="subscribe-message" class="text-center mt-3" style="display: none;"></div>
-					@endif
-				</div>
-			</div>
-		</div>
-	</div>
+@php
+    $siteName = $siteSettings->site_name ?? $settings->site_name ?? 'Vizit Hotel & Suites';
+    $rawPhone = $siteSettings->footer_phone ?? $siteSettings->header_phone ?? $settings->phone ?? '+234 810 000 0000';
+    $cleanPhone = preg_replace('/\D+/', '', $rawPhone);
+    $email = $siteSettings->footer_email ?? $settings->email ?? 'info@vizithotelsuites.com';
+    $address = $siteSettings->footer_address ?? $settings->address ?? 'Benin City, Edo State, Nigeria';
+    $checkIn = $siteSettings->check_in_time ?? $settings->check_in_time ?? '14:00 PM';
+    $checkOut = $siteSettings->check_out_time ?? $settings->check_out_time ?? '11:00 AM';
+@endphp
 
-	<script>
-	// Subscribe button hover effects
-	const subscribeBtn = document.getElementById('subscribe-btn');
-	if (subscribeBtn) {
-		const originalBg = subscribeBtn.dataset.originalBg;
-		const originalText = subscribeBtn.dataset.originalText;
-		const hoverBg = subscribeBtn.dataset.hoverBg;
-		const hoverText = subscribeBtn.dataset.hoverText;
-		const originalContent = subscribeBtn.innerHTML;
+<footer class="border-t border-zinc-200 dark:border-zinc-900 bg-zinc-50/60 dark:bg-pitch text-zinc-600 dark:text-zinc-400 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12">
+            
+            <!-- Col 1 & 2: Brand & Hospitality Statement -->
+            <div class="lg:col-span-2 space-y-5">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
+                    @if(!empty($siteSettings->site_logo))
+                    <img src="@imgUrl($siteSettings->site_logo)" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
+                    @endif
+                    <span class="font-extrabold text-xl tracking-tight text-zinc-950 dark:text-white">
+                        VIZIT <span class="text-amber-500 text-xs font-semibold px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/20">HOTEL & SUITES</span>
+                    </span>
+                </a>
+                
+                <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-sm">
+                    {{ $siteSettings->footer_about ?? 'Benin City’s premier luxury address. Delivering refined hospitality, bespoke executive suites, world-class dining, and rooftop sanctuary for discerning guests.' }}
+                </p>
 
-		subscribeBtn.addEventListener('mouseenter', function() {
-			if (!this.disabled) {
-				this.style.backgroundColor = hoverBg;
-				this.style.color = hoverText;
-			}
-		});
+                <!-- Live Concierge Status Indicator -->
+                <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>Front Desk & Concierge: <strong>Active 24/7</strong></span>
+                </div>
 
-		subscribeBtn.addEventListener('mouseleave', function() {
-			if (!this.disabled) {
-				this.style.backgroundColor = originalBg;
-				this.style.color = originalText;
-			}
-		});
+                <div class="space-y-1.5 text-xs text-zinc-500 dark:text-zinc-400 pt-2">
+                    <p class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>{{ $address }}</span>
+                    </p>
+                    <p class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <a href="mailto:{{ $email }}" class="hover:text-amber-500 transition-colors">{{ $email }}</a>
+                    </p>
+                    <p class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Check-In: <strong>{{ $checkIn }}</strong> • Check-Out: <strong>{{ $checkOut }}</strong></span>
+                    </p>
+                </div>
+            </div>
 
-		subscribeBtn.addEventListener('click', function() {
-			const email = document.getElementById('subscribe-email').value.trim();
-			const btn = this;
-			const msgDiv = document.getElementById('subscribe-message');
+            <!-- Col 3: Luxury Suites & Rooms -->
+            <div class="space-y-4">
+                <h4 class="text-xs font-bold tracking-wider uppercase text-zinc-950 dark:text-white">
+                    Suites & Penthouses
+                </h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{{ route('rooms') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Pearl Room</a></li>
+                    <li><a href="{{ route('rooms') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Crest Room</a></li>
+                    <li><a href="{{ route('rooms') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Royal Crest Room</a></li>
+                    <li><a href="{{ route('rooms') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Rosewood Suite</a></li>
+                    <li><a href="{{ route('rooms') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">The Monarch Suite</a></li>
+                    <li><a href="{{ route('search') }}" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">View All Availability →</a></li>
+                </ul>
+            </div>
 
-			if (!email) {
-				msgDiv.innerHTML = '<span style="color: #dc3545;">Please enter your email address.</span>';
-				msgDiv.style.display = 'block';
-				return;
-			}
+            <!-- Col 4: Experiences & Services -->
+            <div class="space-y-4">
+                <h4 class="text-xs font-bold tracking-wider uppercase text-zinc-950 dark:text-white">
+                    Experiences
+                </h4>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{{ route('restaurant') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">The Vizit Restaurant</a></li>
+                    <li><a href="{{ route('restaurant') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Rooftop Sit-Out & Bar</a></li>
+                    <li><a href="{{ route('services') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Swimming Pool & Deck</a></li>
+                    <li><a href="{{ route('services') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Airport VIP Transfer</a></li>
+                    <li><a href="{{ route('gallery') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Photo Showcase</a></li>
+                    <li><a href="{{ route('tandc') }}" class="hover:text-amber-500 dark:hover:text-amber-400 transition-colors">Terms & Policies</a></li>
+                </ul>
+            </div>
 
-			// Disable button
-			btn.disabled = true;
-			btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subscribing...';
+            <!-- Col 5: VIP Direct Newsletter & Direct Booking -->
+            <div class="space-y-4">
+                <h4 class="text-xs font-bold tracking-wider uppercase text-zinc-950 dark:text-white">
+                    Direct VIP Privileges
+                </h4>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    Subscribe for exclusive private suite rates, seasonal culinary events, and VIP upgrades.
+                </p>
 
-			fetch('/subscribe', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRF-TOKEN': '{{ csrf_token() }}',
-					'Accept': 'application/json'
-				},
-				body: JSON.stringify({ email: email, source: 'footer' })
-			})
-			.then(response => response.json())
-			.then(data => {
-				if (data.success) {
-					msgDiv.innerHTML = '<span style="color: #28a745;"><i class="fas fa-check-circle mr-1"></i>' + data.message + '</span>';
-					document.getElementById('subscribe-email').value = '';
-				} else {
-					msgDiv.innerHTML = '<span style="color: #dc3545;"><i class="fas fa-exclamation-circle mr-1"></i>' + data.message + '</span>';
-				}
-				msgDiv.style.display = 'block';
-			})
-			.catch(error => {
-				msgDiv.innerHTML = '<span style="color: #dc3545;"><i class="fas fa-exclamation-circle mr-1"></i>An error occurred. Please try again.</span>';
-				msgDiv.style.display = 'block';
-			})
-			.finally(() => {
-				btn.disabled = false;
-				btn.innerHTML = originalContent;
-				btn.style.backgroundColor = originalBg;
-				btn.style.color = originalText;
-			});
-		});
+                <form action="{{ route('subscribe') }}" method="POST" class="space-y-2">
+                    @csrf
+                    <div class="relative">
+                        <input type="email" 
+                               name="email" 
+                               required 
+                               placeholder="your.email@example.com"
+                               class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all">
+                    </div>
+                    <button type="submit" 
+                            class="w-full py-2.5 px-4 text-xs font-semibold rounded-lg bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition-all shadow-sm">
+                        Join VIP List
+                    </button>
+                </form>
 
-		// Allow Enter key to submit
-		document.getElementById('subscribe-email').addEventListener('keypress', function(e) {
-			if (e.key === 'Enter') {
-				subscribeBtn.click();
-			}
-		});
-	}
-	</script>
+                <div class="pt-2">
+                    <a href="tel:{{ $cleanPhone }}" onclick="window.openHotlineModal(); return false;" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-white hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500">☎</span>
+                        <span>VIP Vizit Hotline: {{ $rawPhone }}</span>
+                    </a>
+                </div>
+            </div>
 
-	<div class="section">
-		<div id="owl-sep-2" class="owl-carousel owl-theme">
-			@php
-				$galleryImages = \App\Models\GalleryImage::active()->ordered()->limit(10)->get();
-			@endphp
-			@forelse($galleryImages as $image)
-			<div class="item">
-				<a href="@imgUrl($image->image_url)" data-fancybox="gallery">
-					<div class="img-wrap gallery-small">
-						<img src="@imgUrl($image->image_url)" alt="{{ $image->caption ?? '' }}">
-					</div>
-				</a>
-			</div>
-			@empty
-			{{-- Fallback to default images if no gallery images exist --}}
-			@for($i = 1; $i <= 10; $i++)
-			<div class="item">
-				<a href="{{ url('/assets/img/gallery/' . $i . '.jpg') }}" data-fancybox="gallery">
-					<div class="img-wrap gallery-small">
-						<img src="{{ url('/assets/img/gallery/' . $i . '-s.jpg') }}" alt="">
-					</div>
-				</a>
-			</div>
-			@endfor
-			@endforelse
-		</div>
-	</div>
+        </div>
 
-	<div class="section padding-top-bottom-small background-black over-hide footer">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-3 text-center text-md-left">
-					<img src="@imgUrl($siteSettings->site_logo, '/assets/img/logo.png')" alt="{{ $siteSettings->site_name ?? 'Logo' }}">
-					<p class="color-grey mt-4">{!! nl2br(e($siteSettings->footer_address ?? $settings->address ?? 'Benin City, Edo State, Nigeria')) !!}</p>
-				</div>
-				<div class="col-md-4 text-center text-md-left">
-					<h6 class="color-white mb-3">information</h6>
-					@php
-						$footerMenu = $siteSettings->footer_menu ? json_decode($siteSettings->footer_menu, true) : [
-							['label' => 'terms & conditions', 'url' => '/tandc'],
-							['label' => 'services', 'url' => '/services'],
-							['label' => 'restaurant', 'url' => '/restaurant'],
-							['label' => 'testimonials', 'url' => '#'],
-							['label' => 'gallery & images', 'url' => '/rooms/gallery']
-						];
-					@endphp
-					@foreach($footerMenu as $item)
-					<a href="{{ url($item['url']) }}">{{ $item['label'] }}</a>
-					@endforeach
-				</div>
-				<div class="col-md-5 mt-4 mt-md-0 text-center text-md-left logos-footer">
-					<h6 class="color-white mb-3">about us</h6>
-					<p class="color-grey mb-4">{{ $siteSettings->footer_about ?? $settings->site_description ?? 'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.' }}</p>
-					@php
-						$logos = [
-							$siteSettings->partner_logo_1 ?? '/assets/img/logos/1.png',
-							$siteSettings->partner_logo_2 ?? '/assets/img/logos/2.png',
-							$siteSettings->partner_logo_3 ?? '/assets/img/logos/3.png',
-							$siteSettings->partner_logo_4 ?? null,
-						];
-					@endphp
-					@foreach($logos as $logo)
-						@if($logo)
-						<img src="@imgUrl($logo)" alt="">
-						@endif
-					@endforeach
-				</div>
-			</div>
-		</div>
-	</div>
+        <!-- Bottom Copyright & Social Pills -->
+        <div class="mt-14 pt-8 border-t border-zinc-200/80 dark:border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-500">
+            <p>© {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
 
-	<div class="section py-4 background-dark over-hide footer-bottom">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-6 text-center text-md-left mb-2 mb-md-0">
-					<p>{{ $siteSettings->footer_copyright ?? date('Y') . ' © ' . ($siteSettings->site_name ?? $settings->site_name ?? 'Vizit Hotel & Suites') . '. All rights reserved.' }}</p>
-				</div>
-				<div class="col-md-6 text-center text-md-right">
-					@if($siteSettings->social_booking ?? null)
-					<a href="{{ $siteSettings->social_booking }}" class="social-footer-bottom" target="_blank">book now</a>
-					@endif
-					@if($siteSettings->social_instagram ?? $settings->instagram_url ?? null)
-					<a href="{{ $siteSettings->social_instagram ?? $settings->instagram_url }}" class="social-footer-bottom" target="_blank">instagram</a>
-					@endif
-					@if($siteSettings->social_tiktok ?? null)
-					<a href="{{ $siteSettings->social_tiktok }}" class="social-footer-bottom" target="_blank">tiktok</a>
-					@endif
-					@if($siteSettings->social_tripadvisor ?? null)
-					<a href="{{ $siteSettings->social_tripadvisor }}" class="social-footer-bottom" target="_blank">tripadvisor</a>
-					@endif
-					@if($siteSettings->social_facebook ?? $settings->facebook_url ?? null)
-					<a href="{{ $siteSettings->social_facebook ?? $settings->facebook_url }}" class="social-footer-bottom" target="_blank">facebook</a>
-					@endif
-					@if($siteSettings->social_twitter ?? $settings->twitter_url ?? null)
-					<a href="{{ $siteSettings->social_twitter ?? $settings->twitter_url }}" class="social-footer-bottom" target="_blank">twitter</a>
-					@endif
-				</div>
-			</div>
-		</div>
-	</div>
-
-
-	<div class="scroll-to-top"></div>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('tandc') }}" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Privacy & Terms</a>
+                <span>•</span>
+                <span>Benin City, Edo State</span>
+                <span>•</span>
+                <button type="button" onclick="window.toggleTheme()" class="hover:text-amber-500 transition-colors flex items-center gap-1">
+                    <span>Toggle Theme</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</footer>

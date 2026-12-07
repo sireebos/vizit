@@ -42,14 +42,24 @@ class RoomsGalleryPageController extends Controller
 
         // Page styles
         $pageStyles = $request->input('page_styles', []);
+        if (is_string($pageStyles)) {
+            $pageStyles = json_decode($pageStyles, true) ?? [];
+        }
         $pageStyles = array_filter($pageStyles, fn($v) => $v !== null && $v !== '');
         $page->page_styles = $pageStyles;
 
         // Sections visibility
         $sections = $page->sections ?? RoomsGalleryPageSettings::defaultSections();
+        if (is_string($sections)) {
+            $decoded = json_decode($sections, true);
+            $sections = is_array($decoded) ? $decoded : RoomsGalleryPageSettings::defaultSections();
+        }
+        if (!is_array($sections)) {
+            $sections = RoomsGalleryPageSettings::defaultSections();
+        }
         foreach (RoomsGalleryPageSettings::sectionKeys() as $section) {
             $visible = $request->boolean("sections.$section.visible");
-            if (!isset($sections[$section])) {
+            if (!isset($sections[$section]) || !is_array($sections[$section])) {
                 $sections[$section] = ['visible' => true];
             }
             $sections[$section]['visible'] = $visible;

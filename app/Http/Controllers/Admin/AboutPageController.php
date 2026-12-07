@@ -44,15 +44,28 @@ class AboutPageController extends Controller
 
         // Page styles
         $pageStyles = $request->input('page_styles', []);
+        // If pageStyles is a JSON string, decode it
+        if (is_string($pageStyles)) {
+            $pageStyles = json_decode($pageStyles, true) ?? [];
+        }
         $pageStyles = array_filter($pageStyles, fn($v) => $v !== null && $v !== '');
         $about->page_styles = $pageStyles;
 
         // Section visibility
         $sectionsInput = $request->input('sections', []);
         $sections = $about->sections ?? AboutPageSettings::defaultSections();
+        // If $sections is a string (should be array), decode it
+        if (is_string($sections)) {
+            $decoded = json_decode($sections, true);
+            $sections = is_array($decoded) ? $decoded : AboutPageSettings::defaultSections();
+        }
+        // Extra harden: if $sections is not array, forcibly set to default
+        if (!is_array($sections)) {
+            $sections = AboutPageSettings::defaultSections();
+        }
         foreach (AboutPageSettings::sectionKeys() as $key) {
             $visible = $request->boolean("sections.$key.visible");
-            if (!isset($sections[$key])) {
+            if (!isset($sections[$key]) || !is_array($sections[$key])) {
                 $sections[$key] = ['visible' => true];
             }
             $sections[$key]['visible'] = $visible;
@@ -62,6 +75,14 @@ class AboutPageController extends Controller
         // Content fields
         $contentInput = $request->input('content', []);
         $content = $about->content ?? [];
+        // If $content is a string (should be array), decode it
+        if (is_string($content)) {
+            $decoded = json_decode($content, true);
+            $content = is_array($decoded) ? $decoded : [];
+        }
+        if (!is_array($content)) {
+            $content = [];
+        }
         foreach ($contentInput as $key => $value) {
             if ($value !== null && $value !== '') {
                 $content[$key] = $value;

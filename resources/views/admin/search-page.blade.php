@@ -1,105 +1,171 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Search Page - Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body class="bg-gray-100">
-  @include('admin.partials.sidebar')
+@extends('layouts.app')
 
-  <div class="ml-64 p-8">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-3xl font-bold text-gray-800">Edit Search Page</h1>
-      <a href="{{ route('search') }}" target="_blank" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-        <i class="fas fa-eye mr-2"></i>View Page
-      </a>
+@section('content')
+@include('admin.partials.sidebar')
+
+<div class="lg:ml-64 min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- Top Command Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200/80">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">Page Content & Layout</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Search Results Page Editor</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Customize suite availability search headers, hero banners, and listings metadata</p>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <a href="{{ route('search') }}" target="_blank" 
+                   class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+                    <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+                    <span>View Public Page</span>
+                </a>
+                <button type="submit" form="search-page-form" 
+                        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all shadow-sm flex items-center gap-2">
+                    <i class="fas fa-save"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </div>
+
+        @if(session('success'))
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+                <i class="fas fa-check-circle text-emerald-500"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        <!-- Reset to Defaults -->
+        @include('admin.partials.reset-button', ['resetRoute' => route('admin.search-page.reset')])
+
+        <form id="search-page-form" action="{{ route('admin.search-page.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            @csrf
+
+            <!-- Page Styles Section -->
+            @include('admin.partials.page-styles-section', ['pageSettings' => $page])
+
+            <!-- Section Order (Drag & Drop) -->
+            @include('admin.partials.section-order', ['pageSettings' => $page])
+
+            {{-- SEO Settings --}}
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden collapsible-wrapper transition-all duration-200 hover:border-slate-300">
+                <button type="button" class="section-toggle w-full px-6 py-4 flex justify-between items-center bg-slate-50/80 hover:bg-slate-100/90 border-b border-slate-100 transition" data-target="search-seo-section">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-sm">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <span>SEO & Page Metadata</span>
+                    </h2>
+                    <i class="fas fa-chevron-down text-slate-400 text-xs transition-transform duration-200"></i>
+                </button>
+                <div id="search-seo-section" class="collapsible-content p-6 space-y-4">
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Page Title</label>
+                            <input type="text" name="seo_title" value="{{ old('seo_title', $page->seo_title) }}" 
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Meta Description</label>
+                            <textarea name="seo_description" rows="2" 
+                                      class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">{{ old('seo_description', $page->seo_description) }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Hero Section --}}
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden collapsible-wrapper transition-all duration-200 hover:border-slate-300">
+                <div class="w-full px-6 py-4 flex justify-between items-center bg-slate-50/80 border-b border-slate-100">
+                    <button type="button" class="section-toggle flex items-center gap-2.5 text-left" data-target="search-hero-section">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-sm">
+                            <i class="fas fa-image"></i>
+                        </span>
+                        <span class="text-base sm:text-lg font-bold text-slate-900">Hero Section</span>
+                        <i class="fas fa-chevron-down text-slate-400 text-xs ml-2 transition-transform duration-200"></i>
+                    </button>
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <input type="hidden" name="sections[hero][visible]" value="0">
+                        <input type="checkbox" name="sections[hero][visible]" value="1" {{ $page->visible('hero') ? 'checked' : '' }} 
+                               class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                        <span class="text-xs font-bold text-slate-700">Visible</span>
+                    </label>
+                </div>
+                <div id="search-hero-section" class="collapsible-content p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Hero Title</label>
+                        <input type="text" name="content[hero_title]" value="{{ old('content.hero_title', $page->content('hero_title', 'Search')) }}" 
+                               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+                    </div>
+                    @include('admin.partials.image-upload-field', ['name' => 'content[hero_image]', 'label' => 'Hero Background Image', 'value' => $page->content('hero_image', url('/assets/img/3.jpg'))])
+                </div>
+            </div>
+
+            {{-- Search Results Section --}}
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden collapsible-wrapper transition-all duration-200 hover:border-slate-300">
+                <div class="w-full px-6 py-4 flex justify-between items-center bg-slate-50/80 border-b border-slate-100">
+                    <button type="button" class="section-toggle flex items-center gap-2.5 text-left" data-target="search-results-section">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-sm">
+                            <i class="fas fa-list"></i>
+                        </span>
+                        <span class="text-base sm:text-lg font-bold text-slate-900">Search Results Content Header</span>
+                        <i class="fas fa-chevron-down text-slate-400 text-xs ml-2 transition-transform duration-200"></i>
+                    </button>
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <input type="hidden" name="sections[search_results][visible]" value="0">
+                        <input type="checkbox" name="sections[search_results][visible]" value="1" {{ $page->visible('search_results') ? 'checked' : '' }} 
+                               class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                        <span class="text-xs font-bold text-slate-700">Visible</span>
+                    </label>
+                </div>
+                <div id="search-results-section" class="collapsible-content p-6 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Section Subtitle</label>
+                            <input type="text" name="content[search_subtitle]" value="{{ old('content.search_subtitle', $page->content('search_subtitle', 'elegant suites')) }}" 
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Section Title</label>
+                            <input type="text" name="content[search_title]" value="{{ old('content.search_title', $page->content('search_title', 'Search results')) }}" 
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/60 text-xs text-amber-800 flex items-center gap-2">
+                        <i class="fas fa-info-circle text-amber-600"></i>
+                        <span>Search results cards are automatically generated dynamically from room types and suites active in your hotel catalog.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Sticky / Action Bar -->
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200/80">
+                <a href="{{ route('search') }}" target="_blank" 
+                   class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                    <i class="fas fa-external-link-alt text-slate-400 text-xs"></i>
+                    <span>Preview Search Page</span>
+                </a>
+                <button type="submit" 
+                        class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-sm flex items-center gap-2">
+                    <i class="fas fa-save"></i>
+                    <span>Save Search Settings</span>
+                </button>
+            </div>
+        </form>
     </div>
+</div>
 
-    @if(session('success'))
-      <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">{{ session('success') }}</div>
-    @endif
+<!-- Floating Action Button for Instant Save -->
+<div class="fixed bottom-6 right-6 z-40">
+    <button type="submit" form="search-page-form" 
+            class="px-5 py-3 rounded-2xl bg-slate-900/95 hover:bg-slate-900 text-amber-400 hover:text-amber-300 font-bold text-xs tracking-wide shadow-xl backdrop-blur-sm border border-slate-800 flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
+        <i class="fas fa-save text-sm"></i>
+        <span>Save Search Settings</span>
+    </button>
+</div>
 
-    <!-- Reset to Defaults -->
-    @include('admin.partials.reset-button', ['resetRoute' => route('admin.search-page.reset')])
-
-    <form action="{{ route('admin.search-page.update') }}" method="POST" enctype="multipart/form-data">
-      @csrf
-
-      <!-- Page Styles Section -->
-      @include('admin.partials.page-styles-section', ['pageSettings' => $page])
-
-      <!-- Section Order (Drag & Drop) -->
-      @include('admin.partials.section-order', ['pageSettings' => $page])
-
-      {{-- SEO Settings --}}
-      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-xl font-semibold mb-4 text-gray-700 border-b pb-2">SEO Settings</h2>
-        <div class="grid grid-cols-1 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
-            <input type="text" name="seo_title" value="{{ old('seo_title', $page->seo_title) }}" class="w-full border rounded px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Meta Description</label>
-            <textarea name="seo_description" rows="2" class="w-full border rounded px-3 py-2">{{ old('seo_description', $page->seo_description) }}</textarea>
-          </div>
-        </div>
-      </div>
-
-      {{-- Hero Section --}}
-      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <div class="flex justify-between items-center mb-4 border-b pb-2">
-          <h2 class="text-xl font-semibold text-gray-700">Hero Section</h2>
-          <label class="flex items-center">
-            <input type="hidden" name="sections[hero][visible]" value="0">
-            <input type="checkbox" name="sections[hero][visible]" value="1" {{ $page->visible('hero') ? 'checked' : '' }} class="mr-2">
-            <span class="text-sm text-gray-600">Visible</span>
-          </label>
-        </div>
-        <div class="grid grid-cols-1 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Hero Title</label>
-            <input type="text" name="content[hero_title]" value="{{ old('content.hero_title', $page->content('hero_title', 'Search')) }}" class="w-full border rounded px-3 py-2" />
-          </div>
-          @include('admin.partials.image-upload-field', ['name' => 'content[hero_image]', 'label' => 'Background Image', 'value' => $page->content('hero_image', url('/assets/img/3.jpg'))])
-        </div>
-      </div>
-
-      {{-- Search Results Section --}}
-      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <div class="flex justify-between items-center mb-4 border-b pb-2">
-          <h2 class="text-xl font-semibold text-gray-700">Search Results Section</h2>
-          <label class="flex items-center">
-            <input type="hidden" name="sections[search_results][visible]" value="0">
-            <input type="checkbox" name="sections[search_results][visible]" value="1" {{ $page->visible('search_results') ? 'checked' : '' }} class="mr-2">
-            <span class="text-sm text-gray-600">Visible</span>
-          </label>
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
-            <input type="text" name="content[search_subtitle]" value="{{ old('content.search_subtitle', $page->content('search_subtitle', 'elegant suites')) }}" class="w-full border rounded px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-            <input type="text" name="content[search_title]" value="{{ old('content.search_title', $page->content('search_title', 'Search results')) }}" class="w-full border rounded px-3 py-2" />
-          </div>
-        </div>
-        <p class="text-gray-500 text-sm mt-3">Search results are dynamically generated from room listings.</p>
-      </div>
-
-      <div class="flex justify-end">
-        <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold">
-          <i class="fas fa-save mr-2"></i>Save Changes
-        </button>
-      </div>
-    </form>
-  </div>
-  @include('admin.partials.image-upload-script')
-  @include('admin.partials.admin-collapsible', ['pageKey' => 'search_page'])
-</body>
-</html>
-
+@include('admin.partials.image-upload-script')
+@include('admin.partials.admin-collapsible', ['pageKey' => 'search_page'])
+@endsection

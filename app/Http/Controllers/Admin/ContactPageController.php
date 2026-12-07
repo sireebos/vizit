@@ -48,10 +48,14 @@ class ContactPageController extends Controller
         $contact->page_styles = $pageStyles;
 
         // Section visibility
-        $sections = $contact->sections ?? ContactPageSettings::defaultSections();
+        $sections = $contact->sections;
+        // Ensure sections is an array and not a string
+        if (!is_array($sections)) {
+            $sections = ContactPageSettings::defaultSections();
+        }
         foreach (ContactPageSettings::sectionKeys() as $key) {
             $visible = $request->boolean("sections.$key.visible");
-            if (!isset($sections[$key])) {
+            if (!isset($sections[$key]) || !is_array($sections[$key])) {
                 $sections[$key] = ['visible' => true];
             }
             $sections[$key]['visible'] = $visible;
@@ -62,11 +66,7 @@ class ContactPageController extends Controller
         $contentInput = $request->input('content', []);
         $content = $contact->content ?? [];
         foreach ($contentInput as $key => $value) {
-            if ($value !== null && $value !== '') {
-                $content[$key] = $value;
-            } else {
-                unset($content[$key]);
-            }
+            $content[$key] = $value ?? '';
         }
         $contact->content = $content;
 

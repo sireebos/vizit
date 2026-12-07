@@ -3,72 +3,126 @@
 @section('content')
 @include('admin.partials.sidebar')
 
-<div class="ml-64 min-h-screen bg-gray-50 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-6 flex justify-between items-center">
+<div class="lg:ml-64 min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Top Command Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200/80">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Bar Menu (Drinks)</h1>
-                <p class="text-gray-600 mt-1">Manage your bar and beverage items</p>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600">Beverages & Spirits</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Bar & Beverage Menu</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Manage rooftop cocktails, fine wines, champagnes, mocktails, and in-room bar selections</p>
             </div>
-            <a href="{{ route('admin.bar-menu.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
-                <i class="fas fa-plus mr-2"></i>Add Drink
-            </a>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <a href="{{ url('/catalog/drinks') }}" target="_blank" 
+                   class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5">
+                    <i class="fas fa-glass-martini-alt text-amber-500 text-xs"></i>
+                    <span>Guest Drinks Catalog</span>
+                </a>
+                <a href="{{ route('admin.bar-menu.create') }}" 
+                   class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all shadow-sm flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Drink</span>
+                </a>
+            </div>
         </div>
 
         @if(session('success'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">{{ session('success') }}</div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs">
+                <i class="fas fa-check-circle text-emerald-500"></i>
+                <span>{{ session('success') }}</span>
+            </div>
         @endif
 
         @foreach($categories as $categoryKey => $categoryName)
             @php $categoryItems = $menuItems->where('category', $categoryKey); @endphp
             @if($categoryItems->count() > 0)
-            <div class="mb-8">
-                <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">{{ $categoryName }}</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+                    <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span>{{ $categoryName }}</span>
+                        <span class="text-xs font-bold text-slate-400">({{ $categoryItems->count() }})</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach($categoryItems as $item)
-                        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                            <div class="h-40 bg-gray-200 relative">
-                                @if($item->image)
-                                    <img src="{{ \App\Helpers\ImageHelper::url($item->image) }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center"><i class="fas fa-glass-martini-alt text-4xl text-gray-400"></i></div>
-                                @endif
-                                <div class="absolute top-2 right-2 flex space-x-1">
-                                    @if($item->is_available)
-                                        <span class="bg-green-500 text-white px-2 py-1 rounded-full text-xs">Available</span>
+                        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between hover:shadow-md hover:border-slate-300 transition-all duration-200 group">
+                            <div>
+                                <div class="h-44 bg-slate-100 relative overflow-hidden">
+                                    @if($item->image)
+                                        <img src="{{ \App\Helpers\ImageHelper::url($item->image) }}" alt="{{ $item->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @else
-                                        <span class="bg-red-500 text-white px-2 py-1 rounded-full text-xs">Unavailable</span>
+                                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-500/10 via-slate-50 to-blue-500/5">
+                                            <div class="w-16 h-16 rounded-2xl bg-white border border-blue-500/20 shadow-xs flex items-center justify-center text-4xl mb-1.5">
+                                                🍸
+                                            </div>
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-800/80">Bar Beverage</span>
+                                        </div>
                                     @endif
+
+                                    <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider backdrop-blur-md {{ $item->is_available ? 'bg-emerald-500/90 text-white' : 'bg-slate-800/80 text-slate-300' }}">
+                                            {{ $item->is_available ? 'Available' : 'Out of Stock' }}
+                                        </span>
+                                        @if($item->is_alcoholic)
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-600/90 text-white backdrop-blur-md">
+                                                21+
+                                            </span>
+                                        @endif
+                                        @if($item->is_featured)
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500 text-slate-950 backdrop-blur-md">
+                                                ★ Signature
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950 text-white text-xs font-black shadow-md">
+                                        {{ $item->formatted_price }}
+                                    </div>
                                 </div>
-                                <div class="absolute top-2 left-2 flex space-x-1">
-                                    @if($item->is_featured)
-                                        <span class="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs"><i class="fas fa-star"></i></span>
-                                    @endif
-                                    @if($item->is_alcoholic)
-                                        <span class="bg-red-600 text-white px-2 py-1 rounded-full text-xs">21+</span>
+
+                                <div class="p-4 space-y-2">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
+                                            {{ $item->name }}
+                                        </h3>
+                                        @if($item->serving_size)
+                                            <span class="text-[11px] font-bold text-slate-400 px-2 py-0.5 rounded bg-slate-100 flex-shrink-0">
+                                                {{ $item->serving_size }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                                        {{ $item->description ?: 'Premium beverage served chilled with artisanal garnish.' }}
+                                    </p>
+                                    @if($item->alcohol_content)
+                                        <div class="text-[11px] font-semibold text-slate-400">
+                                            ABV: <strong class="text-slate-600">{{ $item->alcohol_content }}%</strong>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
-                            <div class="p-4">
-                                <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ $item->name }}</h3>
-                                <p class="text-gray-600 text-sm mb-2 line-clamp-2">{{ $item->description }}</p>
-                                <div class="flex justify-between items-center mb-3">
-                                    <span class="text-lg font-bold text-green-600">{{ $item->formatted_price }}</span>
-                                    @if($item->serving_size)
-                                    <span class="text-gray-500 text-sm">{{ $item->serving_size }}</span>
-                                    @endif
-                                </div>
-                                @if($item->alcohol_content)
-                                <p class="text-xs text-gray-500 mb-2">Alcohol: {{ $item->alcohol_content }}%</p>
-                                @endif
-                                <div class="flex space-x-2">
-                                    <a href="{{ route('admin.bar-menu.edit', $item) }}" class="flex-1 bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-2 rounded text-sm text-center"><i class="fas fa-edit mr-1"></i>Edit</a>
-                                    <form action="{{ route('admin.bar-menu.destroy', $item) }}" method="POST" class="flex-1" onsubmit="return confirm('Delete this item?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="w-full bg-red-100 hover:bg-red-200 text-red-700 px-3 py-2 rounded text-sm"><i class="fas fa-trash mr-1"></i>Delete</button>
-                                    </form>
-                                </div>
+
+                            <div class="p-3 pt-0 border-t border-slate-100 grid grid-cols-2 gap-2 mt-2">
+                                <a href="{{ route('admin.bar-menu.edit', $item) }}" 
+                                   class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold text-center transition-colors flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-edit text-amber-600 text-xs"></i>
+                                    <span>Edit</span>
+                                </a>
+                                <form action="{{ route('admin.bar-menu.destroy', $item) }}" method="POST" onsubmit="return confirm('Delete {{ addslashes($item->name) }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" 
+                                            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold text-center transition-colors flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-trash text-xs"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     @endforeach
@@ -78,15 +132,20 @@
         @endforeach
 
         @if($menuItems->count() == 0)
-            <div class="text-center py-12 bg-white rounded-lg shadow">
-                <i class="fas fa-glass-martini-alt text-4xl text-gray-400 mb-4"></i>
-                <h3 class="text-lg font-medium text-gray-900 mb-2">No Drink Items</h3>
-                <p class="text-gray-600 mb-4">Get started by adding your first drink item.</p>
-                <a href="{{ route('admin.bar-menu.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg inline-flex items-center">
-                    <i class="fas fa-plus mr-2"></i>Add Drink
+            <div class="text-center py-16 bg-white rounded-3xl border border-slate-200/90 p-8 space-y-4">
+                <span class="text-4xl block">🍸</span>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">No Beverage Items Configured</h3>
+                    <p class="text-xs text-slate-500 mt-1">Start building your beverage list by adding cocktails, wines, or soft drinks.</p>
+                </div>
+                <a href="{{ route('admin.bar-menu.create') }}" 
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-sm transition-all">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Drink</span>
                 </a>
             </div>
         @endif
+
     </div>
 </div>
 @endsection

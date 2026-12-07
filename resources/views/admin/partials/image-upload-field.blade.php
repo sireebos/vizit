@@ -18,10 +18,10 @@
   }
 @endphp
 <div class="image-upload-group">
-  <label class="block text-sm font-medium text-gray-700 mb-2">{{ $label }}</label>
+  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">{{ $label }}</label>
   <input type="hidden" name="{{ $name }}" id="{{ $fieldId }}" value="{{ $value }}" />
 
-  <div class="relative w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg overflow-hidden bg-gray-50 cursor-pointer hover:border-blue-400" onclick="document.getElementById('{{ $fieldId }}_file').click()">
+  <div class="relative w-32 h-32 border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden bg-white cursor-pointer hover:border-amber-400 hover:bg-amber-50/20 transition-all shadow-2xs group" onclick="document.getElementById('{{ $fieldId }}_file').click()">
     {{-- Preview Image --}}
     <img id="{{ $fieldId }}_preview"
          src="{{ $previewUrl }}"
@@ -30,15 +30,17 @@
 
     {{-- Upload Placeholder --}}
     <div id="{{ $fieldId }}_placeholder" style="display: {{ $value ? 'none' : 'flex' }}; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center;">
-      <i class="fas fa-cloud-upload-alt" style="font-size: 24px; color: #9ca3af; margin-bottom: 4px;"></i>
-      <span style="font-size: 12px; color: #6b7280;">Upload</span>
+      <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-amber-100/60 text-slate-400 group-hover:text-amber-600 flex items-center justify-center mb-1 transition-colors text-sm">
+        <i class="fas fa-cloud-upload-alt"></i>
+      </span>
+      <span class="text-[11px] font-semibold text-slate-500 group-hover:text-slate-800 transition-colors">Choose File</span>
     </div>
   </div>
 
   <input type="file" id="{{ $fieldId }}_file" class="image-file-input" data-target="{{ $fieldId }}" accept="image/*" style="display: none;" />
 
-  <div class="mt-1">
-    <span id="{{ $fieldId }}_name" style="font-size: 12px; color: #6b7280; display: block; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+  <div class="mt-1.5">
+    <span id="{{ $fieldId }}_name" class="text-[11px] text-slate-500 font-medium block max-w-[128px] overflow-hidden text-ellipsis whitespace-nowrap">
       @if($value)
         {{ basename($value) }}
       @else

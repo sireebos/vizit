@@ -13,7 +13,9 @@ return new class extends Migration
     public function up(): void
     {
         // Modify the ENUM to include 'drinks'
-        DB::statement("ALTER TABLE restaurant_menus MODIFY COLUMN category ENUM('appetizer', 'main_course', 'dessert', 'beverage', 'drinks', 'breakfast', 'lunch', 'dinner')");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE restaurant_menus MODIFY COLUMN category ENUM('appetizer', 'main_course', 'dessert', 'beverage', 'drinks', 'breakfast', 'lunch', 'dinner')");
+        }
     }
 
     /**
@@ -22,6 +24,8 @@ return new class extends Migration
     public function down(): void
     {
         // Remove 'drinks' from ENUM
-        DB::statement("ALTER TABLE restaurant_menus MODIFY COLUMN category ENUM('appetizer', 'main_course', 'dessert', 'beverage', 'breakfast', 'lunch', 'dinner')");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE restaurant_menus MODIFY COLUMN category ENUM('appetizer', 'main_course', 'dessert', 'beverage', 'breakfast', 'lunch', 'dinner')");
+        }
     }
 };

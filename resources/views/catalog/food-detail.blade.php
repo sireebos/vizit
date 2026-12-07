@@ -1,337 +1,189 @@
 @extends('layouts.site')
 
-@section('title', $food->name . ' - ' . ($settings->site_name ?? config('app.name')))
-@section('meta_description', Str::limit($food->description, 160))
+@section('title', $food->name . ' - Food Catalog - ' . ($siteSettings->site_name ?? 'Vizit Hotel & Suites'))
 
 @section('content')
-<!-- Hero Section -->
-<div class="section big-55-height over-hide">
-    <div class="parallax parallax-top" style="background-image: url('{{ $food->image ? \App\Helpers\ImageHelper::url($food->image) : url('/assets/img/gallery/3.jpg') }}')"></div>
-    <div class="dark-over-pages"></div>
-    <div class="hero-center-section pages">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-12 parallax-fade-top">
-                    <div class="hero-text">{{ $food->name }}</div>
-                </div>
-            </div>
+@php
+    $rawPhone = $siteSettings->header_phone ?? $settings->phone ?? '+234 816 325 9205';
+    $cleanPhone = preg_replace('/\D+/', '', $rawPhone);
+    $waPhone = '2348163259205';
+    $foodImg = $food->image ? \App\Helpers\ImageHelper::url($food->image) : \App\Helpers\ImageHelper::url('uploads/1769329889_resturant.jpg');
+    $waOrderMsg = "Hello Vizit Room Service, I am in Room: [Room No] and would like to order: " . $food->name . " (₦" . number_format($food->price) . "). Barcode: " . $barcode;
+@endphp
+
+<!-- Dedicated Catalog Header -->
+@include('catalog.partials.catalog-header')
+
+<section class="pt-8 pb-16 md:pt-10 md:pb-20 bg-white dark:bg-pitch border-b border-zinc-200 dark:border-zinc-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        
+        <!-- Breadcrumb Bar -->
+        <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <a href="{{ route('catalog.index') }}" class="hover:text-amber-500">Catalog</a>
+            <span>/</span>
+            <a href="{{ route('catalog.food') }}" class="hover:text-amber-500">Food Menu</a>
+            <span>/</span>
+            <span class="text-zinc-950 dark:text-white font-semibold">{{ $food->name }}</span>
         </div>
-    </div>
-</div>
 
-<!-- Breadcrumb -->
-<div class="section padding-top-bottom-small background-dark-2">
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <a href="{{ route('catalog.food') }}" class="breadcrumb-link"><i class="fa fa-arrow-left"></i> Back to Food Menu</a>
-            </div>
-        </div>
-    </div>
-</div>
+        <!-- Product Hero Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            
+            <!-- Left: Photo & Barcode -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="relative rounded-3xl overflow-hidden aspect-[4/3] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl group">
+                    @if(!empty($food->image))
+                        <img src="{{ \App\Helpers\ImageHelper::url($food->image) }}" alt="{{ $food->name }}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60"></div>
+                    @else
+                        @php $foodNameLower = strtolower($food->name . ' ' . ($food->category ?? '')); @endphp
+                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-500/15 via-zinc-100 to-zinc-200/70 dark:from-amber-500/15 dark:via-zinc-900 dark:to-pitch text-amber-500 p-8">
+                            <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white dark:bg-zinc-800 border-2 border-amber-500/30 shadow-xl flex items-center justify-center text-7xl sm:text-8xl">
+                                @if(str_contains($foodNameLower, 'rice') || str_contains($foodNameLower, 'jollof'))
+                                    🍚
+                                @elseif(str_contains($foodNameLower, 'soup') || str_contains($foodNameLower, 'swallow'))
+                                    🍲
+                                @elseif(str_contains($foodNameLower, 'fish') || str_contains($foodNameLower, 'seafood'))
+                                    🐟
+                                @elseif(str_contains($foodNameLower, 'meat') || str_contains($foodNameLower, 'chicken') || str_contains($foodNameLower, 'beef') || str_contains($foodNameLower, 'suya'))
+                                    🍗
+                                @elseif(str_contains($foodNameLower, 'breakfast') || str_contains($foodNameLower, 'egg'))
+                                    🍳
+                                @else
+                                    🍽️
+                                @endif
+                            </div>
+                            <span class="text-sm font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mt-4 font-mono">
+                                Fresh Gourmet Selection
+                            </span>
+                        </div>
+                    @endif
 
-<!-- Food Detail -->
-<div class="section padding-top-bottom">
-    <div class="container">
-        <div class="row">
-            <!-- Image -->
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <div class="detail-image" style="background-image: url('{{ $food->image ? \App\Helpers\ImageHelper::url($food->image) : url('/assets/img/gallery/1.jpg') }}')">
-                    @if($food->is_vegetarian)
-                    <span class="detail-badge vegetarian"><i class="fa fa-leaf"></i> Vegetarian</span>
-                    @endif
-                    @if($food->is_vegan)
-                    <span class="detail-badge vegan"><i class="fa fa-leaf"></i> Vegan</span>
-                    @endif
-                    @if($food->is_spicy)
-                    <span class="detail-badge spicy"><i class="fa fa-fire"></i> Spicy</span>
-                    @endif
+                    <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                        @if($food->category)
+                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-md">
+                            {{ $food->category }}
+                        </span>
+                        @endif
+                        @if($food->is_vegetarian)
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white">🌱 Vegetarian</span>
+                        @endif
+                        @if($food->is_spicy)
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-500 text-white">🌶️ Spicy</span>
+                        @endif
+                    </div>
                 </div>
-            </div>
 
-            <!-- Details -->
-            <div class="col-lg-6">
-                <div class="detail-content">
-                    <span class="detail-category">{{ ucfirst($food->category) }}</span>
-                    <h1>{{ $food->name }}</h1>
-                    <p class="detail-price">{{ config('hotel.currency_symbol', '₦') }}{{ number_format($food->price, 2) }}</p>
-                    
-                    <div class="detail-description">
-                        <p>{{ $food->description }}</p>
-                    </div>
-
-                    @if($food->ingredients && count($food->ingredients) > 0)
-                    <div class="detail-section">
-                        <h4>Ingredients</h4>
-                        <div class="ingredient-tags">
-                            @foreach($food->ingredients as $ingredient)
-                            <span class="ingredient-tag">{{ $ingredient }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($food->allergens && count($food->allergens) > 0)
-                    <div class="detail-section">
-                        <h4>Allergens</h4>
-                        <div class="allergen-tags">
-                            @foreach($food->allergens as $allergen)
-                            <span class="allergen-tag"><i class="fa fa-warning"></i> {{ $allergen }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($food->preparation_time)
-                    <div class="detail-section">
-                        <h4>Preparation Time</h4>
-                        <p><i class="fa fa-clock-o"></i> {{ $food->preparation_time }} minutes</p>
-                    </div>
-                    @endif
-
-                    <!-- Barcode Section -->
-                    <div class="barcode-section">
-                        <h4>Item Barcode</h4>
-                        <div class="barcode-container">
-                            <svg id="barcode"></svg>
-                            <p class="barcode-number">{{ $barcode }}</p>
-                        </div>
-                        <a href="{{ route('catalog.print-barcode', ['type' => 'food', 'id' => $food->id]) }}" target="_blank" class="btn-print">
-                            <i class="fa fa-print"></i> Print Barcode
+                <!-- Barcode Card -->
+                <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Digital Tracking Barcode</span>
+                    <svg id="barcode" class="mx-auto max-w-full h-14"></svg>
+                    <div class="flex items-center justify-center gap-3 pt-1">
+                        <span class="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">{{ $barcode }}</span>
+                        <a href="{{ route('catalog.print-barcode', ['type' => 'food', 'id' => $food->id]) }}" target="_blank" class="text-xs text-amber-500 font-semibold hover:underline flex items-center gap-1">
+                            <span>Print Barcode</span>
+                            <span>↗</span>
                         </a>
                     </div>
                 </div>
             </div>
+
+            <!-- Right: Details & Order Dock -->
+            <div class="lg:col-span-6 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-1">
+                        Gourmet In-Room Dining
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 dark:text-white tracking-tight">
+                        {{ $food->name }}
+                    </h1>
+                </div>
+
+                <!-- Price Box -->
+                <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between shadow-sm">
+                    <div>
+                        <span class="text-xs text-zinc-500 block font-medium">Room Service Rate</span>
+                        <span class="text-3xl font-black text-zinc-950 dark:text-white">
+                            ₦{{ number_format($food->price) }}
+                        </span>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        ✓ Freshly Prepared
+                    </span>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <h4 class="font-bold text-zinc-950 dark:text-white text-xs uppercase tracking-wider">Culinary Profile</h4>
+                    <p>{{ $food->description ?: 'Prepared to perfection by Vizit Hotel master chefs using authentic ingredients, premium seasonings, and delivered steaming hot to your suite.' }}</p>
+                </div>
+
+                <!-- Spec Grid -->
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                        <span class="text-zinc-400 block text-[10px] uppercase font-bold">Category</span>
+                        <span class="font-bold text-zinc-900 dark:text-zinc-100">{{ ucfirst($food->category ?? 'Main Course') }}</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                        <span class="text-zinc-400 block text-[10px] uppercase font-bold">Preparation Time</span>
+                        <span class="font-bold text-zinc-900 dark:text-zinc-100">{{ $food->preparation_time ? $food->preparation_time . ' mins' : '15-25 mins' }}</span>
+                    </div>
+                </div>
+
+                <!-- Order Action Buttons -->
+                <div class="space-y-3 pt-4">
+                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode($waOrderMsg) }}" 
+                       target="_blank" 
+                       rel="noopener"
+                       class="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
+                        </svg>
+                        <span>Order to Room via WhatsApp</span>
+                    </a>
+
+                    <button type="button" 
+                            onclick="window.openHotlineModal()" 
+                            class="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-bold text-xs hover:border-amber-500 transition-colors">
+                        <span>Call Room Service Hotline</span>
+                    </button>
+                </div>
+
+            </div>
+
         </div>
 
         <!-- Related Items -->
-        @if($relatedItems->count() > 0)
-        <div class="row mt-5">
-            <div class="col-12">
-                <h3 class="related-title">More from {{ ucfirst($food->category) }}</h3>
-            </div>
-            @foreach($relatedItems as $item)
-            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                <a href="{{ route('catalog.food.show', $item->id) }}" class="catalog-item-card">
-                    <div class="catalog-item-image" style="background-image: url('{{ $item->image ? \App\Helpers\ImageHelper::url($item->image) : url('/assets/img/gallery/1.jpg') }}')">
-                        <div class="catalog-item-overlay">
-                            <span class="view-details">View Details</span>
-                        </div>
-                    </div>
-                    <div class="catalog-item-info">
-                        <h4>{{ $item->name }}</h4>
-                        <p class="catalog-item-price">{{ config('hotel.currency_symbol', '₦') }}{{ number_format($item->price, 2) }}</p>
-                    </div>
+        @if(isset($relatedItems) && $relatedItems->count() > 0)
+        <div class="pt-16 border-t border-zinc-200 dark:border-zinc-800 space-y-6">
+            <h3 class="text-xl font-extrabold text-zinc-950 dark:text-white">More from {{ ucfirst($food->category) }}</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                @foreach($relatedItems->take(4) as $rel)
+                <a href="{{ route('catalog.food.show', $rel->id) }}" class="group block p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-amber-500 transition-all">
+                    <h5 class="font-bold text-sm text-zinc-950 dark:text-white group-hover:text-amber-500 transition-colors line-clamp-1">{{ $rel->name }}</h5>
+                    <p class="text-xs font-black text-amber-500 mt-1">₦{{ number_format($rel->price) }}</p>
                 </a>
+                @endforeach
             </div>
-            @endforeach
         </div>
         @endif
-    </div>
-</div>
 
-<!-- JsBarcode Library -->
+    </div>
+</section>
+
+@push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         JsBarcode("#barcode", "{{ $barcode }}", {
             format: "CODE128",
-            lineColor: "#333",
-            width: 2,
-            height: 80,
-            displayValue: false
+            width: 1.8,
+            height: 45,
+            displayValue: false,
+            lineColor: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000',
+            background: "transparent"
         });
     });
 </script>
-
-<style>
-.breadcrumb-link {
-    color: rgba(255,255,255,0.7);
-    text-decoration: none;
-    font-size: 14px;
-}
-.breadcrumb-link:hover {
-    color: #fff;
-}
-.detail-image {
-    height: 450px;
-    background-size: cover;
-    background-position: center;
-    border-radius: 12px;
-    position: relative;
-}
-.detail-badge {
-    position: absolute;
-    bottom: 15px;
-    left: 15px;
-    padding: 8px 15px;
-    border-radius: 4px;
-    font-size: 12px;
-    color: #fff;
-    margin-right: 8px;
-}
-.detail-badge.vegetarian, .detail-badge.vegan {
-    background: #27ae60;
-}
-.detail-badge.spicy {
-    background: #e74c3c;
-}
-.detail-content {
-    padding-left: 30px;
-}
-.detail-category {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--secondary-color, #c9a962);
-}
-.detail-content h1 {
-    font-size: 36px;
-    margin: 10px 0 15px;
-}
-.detail-price {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--secondary-color, #c9a962);
-    margin-bottom: 20px;
-}
-.detail-description {
-    font-size: 16px;
-    line-height: 1.8;
-    color: #555;
-    margin-bottom: 25px;
-}
-.detail-section {
-    margin-bottom: 25px;
-}
-.detail-section h4 {
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-    color: #333;
-}
-.ingredient-tags, .allergen-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.ingredient-tag {
-    padding: 6px 12px;
-    background: #f0f0f0;
-    border-radius: 20px;
-    font-size: 13px;
-    color: #555;
-}
-.allergen-tag {
-    padding: 6px 12px;
-    background: #fff3cd;
-    border-radius: 20px;
-    font-size: 13px;
-    color: #856404;
-}
-.barcode-section {
-    margin-top: 30px;
-    padding: 25px;
-    background: #f9f9f9;
-    border-radius: 12px;
-    text-align: center;
-}
-.barcode-section h4 {
-    margin-bottom: 15px;
-}
-.barcode-container {
-    display: inline-block;
-    padding: 20px;
-    background: #fff;
-    border-radius: 8px;
-    margin-bottom: 15px;
-}
-.barcode-number {
-    margin-top: 10px;
-    font-family: monospace;
-    font-size: 16px;
-    letter-spacing: 2px;
-    color: #333;
-}
-.btn-print {
-    display: inline-block;
-    padding: 12px 25px;
-    background: var(--secondary-color, #c9a962);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 4px;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
-}
-.btn-print:hover {
-    background: #333;
-    color: #fff;
-    text-decoration: none;
-}
-.related-title {
-    margin-bottom: 30px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #eee;
-}
-.catalog-item-card {
-    display: block;
-    background: #fff;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
-    transition: all 0.3s ease;
-    text-decoration: none;
-}
-.catalog-item-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    text-decoration: none;
-}
-.catalog-item-image {
-    height: 150px;
-    background-size: cover;
-    background-position: center;
-    position: relative;
-}
-.catalog-item-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-.catalog-item-card:hover .catalog-item-overlay {
-    opacity: 1;
-}
-.view-details {
-    color: #fff;
-    padding: 8px 16px;
-    border: 1px solid #fff;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-.catalog-item-info {
-    padding: 15px;
-}
-.catalog-item-info h4 {
-    margin: 0 0 8px;
-    font-size: 15px;
-    color: #333;
-}
-.catalog-item-price {
-    color: var(--secondary-color, #c9a962);
-    font-weight: 600;
-    margin: 0;
-}
-</style>
+@endpush
 @endsection

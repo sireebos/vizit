@@ -51,7 +51,7 @@ class ImageUploadController extends Controller
                 
                 return response()->json([
                     'success' => true,
-                    'url' => '/storage/' . $path,
+                    'url' => url('/storage/' . $path),
                     'path' => $path,
                     'filename' => $filename,
                 ]);

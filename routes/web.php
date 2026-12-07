@@ -139,6 +139,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/rooms-gallery-page', [\App\Http\Controllers\Admin\RoomsGalleryPageController::class, 'update'])->name('admin.rooms-gallery-page.update');
     Route::post('/rooms-gallery-page/reset', [\App\Http\Controllers\Admin\RoomsGalleryPageController::class, 'reset'])->name('admin.rooms-gallery-page.reset');
 
+    // Gallery Page Editor (Photo Gallery hero settings)
+    Route::get('/gallery-page', [\App\Http\Controllers\Admin\GalleryPageController::class, 'edit'])->name('admin.gallery-page.edit');
+    Route::post('/gallery-page', [\App\Http\Controllers\Admin\GalleryPageController::class, 'update'])->name('admin.gallery-page.update');
+    Route::post('/gallery-page/reset', [\App\Http\Controllers\Admin\GalleryPageController::class, 'reset'])->name('admin.gallery-page.reset');
+
     // Search Page Editor
     Route::get('/search-page', [\App\Http\Controllers\Admin\SearchPageController::class, 'edit'])->name('admin.search-page.edit');
     Route::post('/search-page', [\App\Http\Controllers\Admin\SearchPageController::class, 'update'])->name('admin.search-page.update');
@@ -200,6 +205,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         'update' => 'admin.gallery-images.update',
         'destroy' => 'admin.gallery-images.destroy',
     ]);
+    // Gallery Page Settings (Hero Section)
+    Route::post('/gallery-images/page-settings', [\App\Http\Controllers\Admin\GalleryImageController::class, 'updatePageSettings'])->name('admin.gallery-images.page-settings');
+    Route::post('/gallery-images/page-settings/reset', [\App\Http\Controllers\Admin\GalleryImageController::class, 'resetPageSettings'])->name('admin.gallery-images.page-settings.reset');
 
     // Subscribers Management
     Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('admin.subscribers.index');

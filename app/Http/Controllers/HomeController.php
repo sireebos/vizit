@@ -149,7 +149,17 @@ class HomeController extends Controller
         $siteSettings = SiteSettings::instance();
         $menus = Menu::active()->ordered()->get();
         $home = HomePageSettings::getCurrent();
-        return view('home', compact('settings', 'siteSettings', 'menus', 'home'));
+        $roomTypes = RoomType::where('is_active', true)
+            ->with(['rooms' => fn($q) => $q->where('is_active', true)])
+            ->orderBy('sort_order')
+            ->get();
+        $featuredMenuItems = RestaurantMenu::where('is_available', true)
+            ->orderBy('sort_order')
+            ->take(8)
+            ->get();
+        $galleryImages = GalleryImage::active()->ordered()->get();
+
+        return view('home', compact('settings', 'siteSettings', 'menus', 'home', 'roomTypes', 'featuredMenuItems', 'galleryImages'));
     }
 
     public function contact()
@@ -229,9 +239,9 @@ class HomeController extends Controller
         // Get search parameters
         $checkIn = $request->input('check_in');
         $checkOut = $request->input('check_out');
-        $guests = $request->input('guests', 1);
-        $adults = $request->input('adults', 0);
-        $children = $request->input('children', 0);
+        $guests = (int) $request->input('guests', 1);
+        $adults = (int) $request->input('adults', 0);
+        $children = (int) $request->input('children', 0);
         
         // Calculate total guests from adults + children if provided (from parallax form)
         if ($adults > 0 || $children > 0) {
@@ -240,6 +250,16 @@ class HomeController extends Controller
         
         // Build query for room types
         $query = RoomType::where('is_active', true);
+        
+        // Filter by specific room slug / type if provided
+        $selectedRoom = $request->input('room') ?? $request->input('room_type');
+        if ($selectedRoom) {
+            $query->where(function($q) use ($selectedRoom) {
+                $q->where('slug', $selectedRoom)
+                  ->orWhere('slug', 'LIKE', '%' . $selectedRoom . '%')
+                  ->orWhere('id', $selectedRoom);
+            });
+        }
         
         // Filter by guest capacity if provided
         if ($guests && $guests > 0) {
@@ -325,7 +345,8 @@ class HomeController extends Controller
                 'content' => [],
             ]);
         }
-        return view('rooms-gallery', compact('settings', 'siteSettings', 'menus', 'page'));
+        $roomTypes = RoomType::where('is_active', true)->orderBy('base_price', 'desc')->get();
+        return view('rooms-gallery', compact('settings', 'siteSettings', 'menus', 'page', 'roomTypes'));
     }
 
     public function search(Request $request)
@@ -357,6 +378,16 @@ class HomeController extends Controller
         
         // Build query for room types
         $query = RoomType::where('is_active', true);
+        
+        // Filter by specific room slug / type if provided
+        $selectedRoom = $request->input('room') ?? $request->input('room_type');
+        if ($selectedRoom) {
+            $query->where(function($q) use ($selectedRoom) {
+                $q->where('slug', $selectedRoom)
+                  ->orWhere('slug', 'LIKE', '%' . $selectedRoom . '%')
+                  ->orWhere('id', $selectedRoom);
+            });
+        }
         
         // Filter by guest capacity
         if ($guests > 1) {
@@ -493,6 +524,7 @@ class HomeController extends Controller
         $siteSettings = SiteSettings::instance();
         $menus = Menu::active()->ordered()->get();
         $images = \App\Models\GalleryImage::active()->ordered()->get();
-        return view('gallery', compact('settings', 'siteSettings', 'menus', 'images'));
+        $pageSettings = \App\Models\GalleryPageSettings::instance();
+        return view('gallery', compact('settings', 'siteSettings', 'menus', 'images', 'pageSettings'));
     }
 }

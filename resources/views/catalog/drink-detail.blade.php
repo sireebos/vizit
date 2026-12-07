@@ -1,373 +1,188 @@
 @extends('layouts.site')
 
-@section('title', $drink->name . ' - ' . ($settings->site_name ?? config('app.name')))
-@section('meta_description', Str::limit($drink->description, 160))
+@section('title', $drink->name . ' - Bar Catalog - ' . ($siteSettings->site_name ?? 'Vizit Hotel & Suites'))
 
 @section('content')
-<!-- Hero Section -->
-<div class="section big-55-height over-hide">
-    <div class="parallax parallax-top" style="background-image: url('{{ $drink->image ? \App\Helpers\ImageHelper::url($drink->image) : url('/assets/img/gallery/6.jpg') }}')"></div>
-    <div class="dark-over-pages"></div>
-    <div class="hero-center-section pages">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-12 parallax-fade-top">
-                    <div class="hero-text">{{ $drink->name }}</div>
-                </div>
-            </div>
+@php
+    $rawPhone = $siteSettings->header_phone ?? $settings->phone ?? '+234 816 325 9205';
+    $cleanPhone = preg_replace('/\D+/', '', $rawPhone);
+    $waPhone = '2348163259205';
+    $drinkImg = $drink->image ? \App\Helpers\ImageHelper::url($drink->image) : \App\Helpers\ImageHelper::url('uploads/1769330084_WhatsAppImage2026-01-24at9.52.23AM.jpeg');
+    $waOrderMsg = "Hello Vizit Bar, I am in Room: [Room No] and would like to order: " . $drink->name . " (₦" . number_format($drink->price) . "). Barcode: " . $barcode;
+@endphp
+
+<!-- Dedicated Catalog Header -->
+@include('catalog.partials.catalog-header')
+
+<section class="pt-8 pb-16 md:pt-10 md:pb-20 bg-white dark:bg-pitch border-b border-zinc-200 dark:border-zinc-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        
+        <!-- Breadcrumb Bar -->
+        <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <a href="{{ route('catalog.index') }}" class="hover:text-amber-500">Catalog</a>
+            <span>/</span>
+            <a href="{{ route('catalog.drinks') }}" class="hover:text-amber-500">Bar & Drinks</a>
+            <span>/</span>
+            <span class="text-zinc-950 dark:text-white font-semibold">{{ $drink->name }}</span>
         </div>
-    </div>
-</div>
 
-<!-- Breadcrumb -->
-<div class="section padding-top-bottom-small background-dark-2">
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <a href="{{ route('catalog.drinks') }}" class="breadcrumb-link"><i class="fa fa-arrow-left"></i> Back to Drinks Menu</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Drink Detail -->
-<div class="section padding-top-bottom">
-    <div class="container">
-        <div class="row">
-            <!-- Image -->
-            <div class="col-lg-6 mb-4 mb-lg-0">
-                <div class="detail-image" style="background-image: url('{{ $drink->image ? \App\Helpers\ImageHelper::url($drink->image) : url('/assets/img/gallery/2.jpg') }}')">
-                    @if($drink->is_alcoholic)
-                    <span class="detail-badge alcoholic"><i class="fa fa-exclamation-triangle"></i> 21+ Only</span>
+        <!-- Product Hero Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            
+            <!-- Left: Photo & Barcode -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="relative rounded-3xl overflow-hidden aspect-[4/3] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl group">
+                    @if(!empty($drink->image))
+                        <img src="{{ \App\Helpers\ImageHelper::url($drink->image) }}" alt="{{ $drink->name }}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60"></div>
+                    @else
+                        @php $drinkNameLower = strtolower($drink->name . ' ' . ($drink->category ?? '')); @endphp
+                        <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-500/15 via-zinc-100 to-zinc-200/70 dark:from-blue-500/15 dark:via-zinc-900 dark:to-pitch text-blue-500 p-8">
+                            <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white dark:bg-zinc-800 border-2 border-blue-500/30 shadow-xl flex items-center justify-center text-7xl sm:text-8xl">
+                                @if(str_contains($drinkNameLower, 'wine') || str_contains($drinkNameLower, 'champagne'))
+                                    🍷
+                                @elseif(str_contains($drinkNameLower, 'beer') || str_contains($drinkNameLower, 'stout'))
+                                    🍺
+                                @elseif(str_contains($drinkNameLower, 'whiskey') || str_contains($drinkNameLower, 'cognac') || str_contains($drinkNameLower, 'spirit'))
+                                    🥃
+                                @elseif(str_contains($drinkNameLower, 'cocktail') || str_contains($drinkNameLower, 'martini'))
+                                    🍸
+                                @elseif(str_contains($drinkNameLower, 'juice') || str_contains($drinkNameLower, 'water') || str_contains($drinkNameLower, 'malt'))
+                                    🥤
+                                @else
+                                    🥂
+                                @endif
+                            </div>
+                            <span class="text-sm font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mt-4 font-mono">
+                                Chilled Bar Offering
+                            </span>
+                        </div>
                     @endif
+
+                    <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                        @if($drink->category)
+                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-md">
+                            {{ ucfirst(str_replace('_', ' ', $drink->category)) }}
+                        </span>
+                        @endif
+                        @if($drink->is_alcoholic)
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-zinc-950">🍸 18+ Only</span>
+                        @else
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500 text-white">🥤 Non-Alcoholic</span>
+                        @endif
+                    </div>
                 </div>
-            </div>
 
-            <!-- Details -->
-            <div class="col-lg-6">
-                <div class="detail-content">
-                    <span class="detail-category">{{ $drink->category_label }}</span>
-                    <h1>{{ $drink->name }}</h1>
-                    <p class="detail-price">{{ $drink->formatted_price }}</p>
-                    
-                    <div class="detail-description">
-                        <p>{{ $drink->description }}</p>
-                    </div>
-
-                    <div class="detail-specs">
-                        @if($drink->serving_size)
-                        <div class="spec-item">
-                            <span class="spec-label">Serving Size</span>
-                            <span class="spec-value">{{ $drink->serving_size }}</span>
-                        </div>
-                        @endif
-                        @if($drink->alcohol_content)
-                        <div class="spec-item">
-                            <span class="spec-label">Alcohol Content</span>
-                            <span class="spec-value">{{ $drink->alcohol_content }}%</span>
-                        </div>
-                        @endif
-                        @if($drink->preparation_time)
-                        <div class="spec-item">
-                            <span class="spec-label">Preparation Time</span>
-                            <span class="spec-value">{{ $drink->preparation_time }} min</span>
-                        </div>
-                        @endif
-                    </div>
-
-                    @if($drink->ingredients && count($drink->ingredients) > 0)
-                    <div class="detail-section">
-                        <h4>Ingredients</h4>
-                        <div class="ingredient-tags">
-                            @foreach($drink->ingredients as $ingredient)
-                            <span class="ingredient-tag">{{ $ingredient }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                    @endif
-
-                    @if($drink->preparation_notes)
-                    <div class="detail-section">
-                        <h4>Bartender's Notes</h4>
-                        <p class="bartender-notes">{{ $drink->preparation_notes }}</p>
-                    </div>
-                    @endif
-
-                    <!-- Barcode Section -->
-                    <div class="barcode-section">
-                        <h4>Item Barcode</h4>
-                        <div class="barcode-container">
-                            <svg id="barcode"></svg>
-                            <p class="barcode-number">{{ $barcode }}</p>
-                        </div>
-                        <a href="{{ route('catalog.print-barcode', ['type' => 'drink', 'id' => $drink->id]) }}" target="_blank" class="btn-print">
-                            <i class="fa fa-print"></i> Print Barcode
+                <!-- Barcode Card -->
+                <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Digital Tracking Barcode</span>
+                    <svg id="barcode" class="mx-auto max-w-full h-14"></svg>
+                    <div class="flex items-center justify-center gap-3 pt-1">
+                        <span class="font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">{{ $barcode }}</span>
+                        <a href="{{ route('catalog.print-barcode', ['type' => 'drink', 'id' => $drink->id]) }}" target="_blank" class="text-xs text-amber-500 font-semibold hover:underline flex items-center gap-1">
+                            <span>Print Barcode</span>
+                            <span>↗</span>
                         </a>
                     </div>
                 </div>
             </div>
+
+            <!-- Right: Details & Order Dock -->
+            <div class="lg:col-span-6 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-1">
+                        Cellar & Rooftop Bar Service
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-zinc-950 dark:text-white tracking-tight">
+                        {{ $drink->name }}
+                    </h1>
+                </div>
+
+                <!-- Price Box -->
+                <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between shadow-sm">
+                    <div>
+                        <span class="text-xs text-zinc-500 block font-medium">Chilled Bar Rate</span>
+                        <span class="text-3xl font-black text-zinc-950 dark:text-white">
+                            ₦{{ number_format($drink->price) }}
+                        </span>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        ✓ In Stock & Chilled
+                    </span>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <h4 class="font-bold text-zinc-950 dark:text-white text-xs uppercase tracking-wider">Beverage Notes</h4>
+                    <p>{{ $drink->description ?: 'Served chilled directly to your suite or table at the Rooftop Sit-Out Lounge.' }}</p>
+                </div>
+
+                <!-- Spec Grid -->
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                        <span class="text-zinc-400 block text-[10px] uppercase font-bold">Category</span>
+                        <span class="font-bold text-zinc-900 dark:text-zinc-100">{{ ucfirst(str_replace('_', ' ', $drink->category ?? 'Beverage')) }}</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+                        <span class="text-zinc-400 block text-[10px] uppercase font-bold">Volume / Serving</span>
+                        <span class="font-bold text-zinc-900 dark:text-zinc-100">{{ $drink->volume ?: ($drink->serving_size ?: 'Standard Bottle / Glass') }}</span>
+                    </div>
+                </div>
+
+                <!-- Order Action Buttons -->
+                <div class="space-y-3 pt-4">
+                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode($waOrderMsg) }}" 
+                       target="_blank" 
+                       rel="noopener"
+                       class="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
+                        </svg>
+                        <span>Order Chilled to Room via WhatsApp</span>
+                    </a>
+
+                    <button type="button" 
+                            onclick="window.openHotlineModal()" 
+                            class="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-bold text-xs hover:border-amber-500 transition-colors">
+                        <span>Call Bar Service Hotline</span>
+                    </button>
+                </div>
+
+            </div>
+
         </div>
 
-        <!-- Related Items -->
-        @if($relatedItems->count() > 0)
-        <div class="row mt-5">
-            <div class="col-12">
-                <h3 class="related-title">More {{ $drink->category_label }}s</h3>
-            </div>
-            @foreach($relatedItems as $item)
-            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                <a href="{{ route('catalog.drinks.show', $item->id) }}" class="catalog-item-card">
-                    <div class="catalog-item-image" style="background-image: url('{{ $item->image ? \App\Helpers\ImageHelper::url($item->image) : url('/assets/img/gallery/2.jpg') }}')">
-                        <div class="catalog-item-overlay">
-                            <span class="view-details">View Details</span>
-                        </div>
-                        @if($item->is_alcoholic)
-                        <span class="catalog-badge alcoholic">21+</span>
-                        @endif
-                    </div>
-                    <div class="catalog-item-info">
-                        <h4>{{ $item->name }}</h4>
-                        <p class="catalog-item-price">{{ $item->formatted_price }}</p>
-                    </div>
+        <!-- Related Drinks -->
+        @if(isset($relatedItems) && $relatedItems->count() > 0)
+        <div class="pt-16 border-t border-zinc-200 dark:border-zinc-800 space-y-6">
+            <h3 class="text-xl font-extrabold text-zinc-950 dark:text-white">More from {{ ucfirst(str_replace('_', ' ', $drink->category)) }}</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                @foreach($relatedItems->take(4) as $rel)
+                <a href="{{ route('catalog.drinks.show', $rel->id) }}" class="group block p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-amber-500 transition-all">
+                    <h5 class="font-bold text-sm text-zinc-950 dark:text-white group-hover:text-amber-500 transition-colors line-clamp-1">{{ $rel->name }}</h5>
+                    <p class="text-xs font-black text-amber-500 mt-1">₦{{ number_format($rel->price) }}</p>
                 </a>
+                @endforeach
             </div>
-            @endforeach
         </div>
         @endif
-    </div>
-</div>
 
-<!-- JsBarcode Library -->
+    </div>
+</section>
+
+@push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         JsBarcode("#barcode", "{{ $barcode }}", {
             format: "CODE128",
-            lineColor: "#333",
-            width: 2,
-            height: 80,
-            displayValue: false
+            width: 1.8,
+            height: 45,
+            displayValue: false,
+            lineColor: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000',
+            background: "transparent"
         });
     });
 </script>
-
-<style>
-.breadcrumb-link {
-    color: rgba(255,255,255,0.7);
-    text-decoration: none;
-    font-size: 14px;
-}
-.breadcrumb-link:hover {
-    color: #fff;
-}
-.detail-image {
-    height: 450px;
-    background-size: cover;
-    background-position: center;
-    border-radius: 12px;
-    position: relative;
-}
-.detail-badge {
-    position: absolute;
-    bottom: 15px;
-    left: 15px;
-    padding: 8px 15px;
-    border-radius: 4px;
-    font-size: 12px;
-    color: #fff;
-}
-.detail-badge.alcoholic {
-    background: #e74c3c;
-}
-.detail-content {
-    padding-left: 30px;
-}
-.detail-category {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--secondary-color, #c9a962);
-}
-.detail-content h1 {
-    font-size: 36px;
-    margin: 10px 0 15px;
-}
-.detail-price {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--secondary-color, #c9a962);
-    margin-bottom: 20px;
-}
-.detail-description {
-    font-size: 16px;
-    line-height: 1.8;
-    color: #555;
-    margin-bottom: 25px;
-}
-.detail-specs {
-    display: flex;
-    gap: 30px;
-    margin-bottom: 25px;
-    padding: 20px;
-    background: #f9f9f9;
-    border-radius: 8px;
-}
-.spec-item {
-    text-align: center;
-}
-.spec-label {
-    display: block;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #999;
-    margin-bottom: 5px;
-}
-.spec-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
-}
-.detail-section {
-    margin-bottom: 25px;
-}
-.detail-section h4 {
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-    color: #333;
-}
-.ingredient-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.ingredient-tag {
-    padding: 6px 12px;
-    background: #f0f0f0;
-    border-radius: 20px;
-    font-size: 13px;
-    color: #555;
-}
-.bartender-notes {
-    font-style: italic;
-    color: #666;
-    padding-left: 15px;
-    border-left: 3px solid var(--secondary-color, #c9a962);
-}
-.barcode-section {
-    margin-top: 30px;
-    padding: 25px;
-    background: #f9f9f9;
-    border-radius: 12px;
-    text-align: center;
-}
-.barcode-section h4 {
-    margin-bottom: 15px;
-}
-.barcode-container {
-    display: inline-block;
-    padding: 20px;
-    background: #fff;
-    border-radius: 8px;
-    margin-bottom: 15px;
-}
-.barcode-number {
-    margin-top: 10px;
-    font-family: monospace;
-    font-size: 16px;
-    letter-spacing: 2px;
-    color: #333;
-}
-.btn-print {
-    display: inline-block;
-    padding: 12px 25px;
-    background: var(--secondary-color, #c9a962);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 4px;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
-}
-.btn-print:hover {
-    background: #333;
-    color: #fff;
-    text-decoration: none;
-}
-.related-title {
-    margin-bottom: 30px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #eee;
-}
-.catalog-item-card {
-    display: block;
-    background: #fff;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
-    transition: all 0.3s ease;
-    text-decoration: none;
-}
-.catalog-item-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    text-decoration: none;
-}
-.catalog-item-image {
-    height: 150px;
-    background-size: cover;
-    background-position: center;
-    position: relative;
-}
-.catalog-item-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-.catalog-item-card:hover .catalog-item-overlay {
-    opacity: 1;
-}
-.view-details {
-    color: #fff;
-    padding: 8px 16px;
-    border: 1px solid #fff;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-.catalog-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    padding: 5px 10px;
-    font-size: 10px;
-    border-radius: 4px;
-    background: #e74c3c;
-    color: #fff;
-}
-.catalog-item-info {
-    padding: 15px;
-}
-.catalog-item-info h4 {
-    margin: 0 0 8px;
-    font-size: 15px;
-    color: #333;
-}
-.catalog-item-price {
-    color: var(--secondary-color, #c9a962);
-    font-weight: 600;
-    margin: 0;
-}
-</style>
+@endpush
 @endsection
