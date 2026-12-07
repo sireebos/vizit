@@ -1,170 +1,99 @@
-# Vermon Hotel & Bar
+# Vizit Hotel & Suites
 
-A premium Laravel 12 hotel management system with a powerful CMS for managing your hotel website.
+Official web platform, digital catalog, and content management system for **Vizit Hotel & Suites** (Benin City, Edo State, Nigeria), built with Laravel 12 and Tailwind CSS.
 
 ![Laravel](https://img.shields.io/badge/Laravel-12.x-red.svg)
 ![PHP](https://img.shields.io/badge/PHP-8.2+-blue.svg)
-![License](https://img.shields.io/badge/License-Envato-green.svg)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Modern_UI-38bdf8.svg)
 
-## 🌟 Features
+## Features
 
-### Content Management System
-- ✅ Full page editor for all public pages
-- ✅ Section visibility toggles (show/hide)
-- ✅ Drag & drop section ordering
-- ✅ Per-page style customization
-- ✅ SEO settings per page
-- ✅ Reset to default functionality
+### Public Website & Luxury UI
+- **Dynamic 5-Star Navigation**: Header menu, dropdown submenus, and CTA button managed directly from Admin Site Settings (`header_menu`), with a synchronized mobile accordion drawer.
+- **Light & Dark Mode**: Instant theme switching with zero flash of unstyled content.
+- **Custom Page Loader & Transitions**: Admin-configurable loader graphic, reveal color, and smooth page transitions.
+- **VIP Concierge Hotline Modal**: Quick-call, copy-to-clipboard, and WhatsApp concierge modal across desktop and mobile.
+- **Full Hotel Showcase**: Home, Suites & Rooms, Dining & Lounge, Amenities & Services, Gallery, Explore, About Us, Contact, Search Availability, and Terms & Conditions.
 
-### Admin Panel
-- ✅ Modern, responsive admin dashboard
-- ✅ Site settings & configuration
-- ✅ Theme customization
-- ✅ Image upload management
-- ✅ Multi-currency support
+### Digital QR Catalog (`/catalog`)
+- **Rooms, Food & Drinks**: Dedicated mobile-friendly catalog views with QR code generation (`/catalog/qrcode`).
+- **Admin-Controlled Catalog Settings**: Customizable header, footer, layout, and currency settings from `/admin/catalog-settings`.
+- **Fallback Iconography**: Styled food and drink icons when menu item images are not uploaded.
 
-### Hotel Features
-- ✅ Room type management
-- ✅ Room availability tracking
-- ✅ Booking system
-- ✅ Guest management
-- ✅ Seasonal pricing
+### Admin CMS (`/admin`)
+- **Clean White Admin Theme**: Consistent white-surface (`#ffffff` / `#f8fafc`) dashboard and sidebar across all admin modules.
+- **Full Page Editors**: Edit content, section visibility, drag-and-drop section ordering, per-page styles, and SEO metadata for every public page.
+- **Hospitality Management**: Manage room types, room gallery, food menu, bar/drinks menu, gallery images, subscribers, theme settings, and site settings.
 
-### Security
-- ✅ CSRF protection
-- ✅ Role-based access control
-- ✅ Encrypted password storage
-- ✅ Input validation & XSS protection
-- ✅ Secure session handling
-- ✅ Rate limiting
-
-## 📋 Requirements
+## Requirements
 
 - PHP >= 8.2
-- MySQL 5.7+ or SQLite
+- MySQL 5.7+ / MariaDB (or SQLite for local development)
 - Composer 2.x
-- Node.js 18+ (for development)
-- BCMath, Ctype, JSON, Mbstring, OpenSSL, PDO, XML, Fileinfo, GD extensions
+- Node.js 18+ (for asset bundling)
+- Required PHP extensions: BCMath, Ctype, Fileinfo, GD, JSON, Mbstring, OpenSSL, PDO, XML
 
-## 🚀 Quick Installation
-
-### Using Installation Wizard (Recommended)
-
-1. Upload files to your web server
-2. Navigate to `https://yourdomain.com/install`
-3. Follow the installation steps
-4. Access admin at `/admin`
-
-### Manual Installation
+## Local Setup
 
 ```bash
-# Install dependencies
+# Install PHP dependencies
 composer install
 
-# Copy environment file
+# Copy environment configuration
 cp .env.example .env
 
-# Generate app key
+# Generate application key
 php artisan key:generate
 
-# Configure database in .env
-# DB_CONNECTION=mysql
-# DB_DATABASE=your_database
-# DB_USERNAME=your_username
-# DB_PASSWORD=your_password
+# Configure database credentials in .env, then run migrations
+php artisan migrate
 
-# Run migrations & seeders
-php artisan migrate --seed
-
-# Create storage link
+# Create storage symlink for uploaded media
 php artisan storage:link
 
-# Build assets (development)
+# Install frontend dependencies & build assets (if needed)
 npm install && npm run build
+
+# Start local development server
+php artisan serve
 ```
 
-## 🛠️ Development
+## Production / cPanel Deployment
+
+When deploying UI or controller updates to an existing live server:
+
+1. Pull or upload the updated `app/`, `resources/`, `routes/`, and any new files in `database/migrations/`.
+2. Do **not** overwrite `.env` or `storage/` on the live server.
+3. Clear cached views and configuration:
 
 ```bash
-# Start development server
-composer dev
-
-# Or run services individually
-php artisan serve
-npm run dev
-php artisan queue:work
+php artisan view:clear
+php artisan cache:clear
+php artisan config:clear
 ```
 
-## 📁 Project Structure
+## Project Structure
 
-```
+```text
 ├── app/
-│   ├── Http/Controllers/     # Controllers
-│   ├── Models/               # Eloquent models
-│   └── Helpers/              # Helper classes
-├── config/                   # Configuration files
+│   ├── Helpers/              # Image & view helpers
+│   ├── Http/Controllers/     # Public, Catalog, and Admin controllers
+│   └── Models/               # Eloquent models & page settings
+├── config/                   # Laravel configuration
 ├── database/
-│   ├── migrations/           # Database migrations
+│   ├── migrations/           # Database schema migrations
 │   └── seeders/              # Database seeders
+├── public/                   # Public entry point & assets
 ├── resources/
-│   ├── views/                # Blade templates
+│   ├── views/                # Blade templates (public, catalog, admin)
 │   ├── css/                  # Stylesheets
 │   └── js/                   # JavaScript
-├── routes/                   # Route definitions
-└── documentation/            # Documentation files
+└── routes/                   # Web & console routes
 ```
 
-## 📄 Documentation
+## Security
 
-Full documentation is available in the `/documentation` folder. Open `documentation/index.html` in your browser.
-
-## 🔒 Security
-
-This application implements:
-- Laravel's built-in CSRF protection
-- Spatie Laravel Permission for RBAC
-- Bcrypt password hashing
-- Input sanitization middleware
-- Security headers middleware
-- Rate limiting on authentication
-- Encrypted sessions
-
-See [SECURITY.md](SECURITY.md) for details.
-
-## 📝 Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for version history.
-
-## 📜 License
-
-This project is licensed under the Envato Regular/Extended License. See [LICENSE.md](LICENSE.md) for details.
-
-## 🤝 Support
-
-For support, please:
-1. Read the documentation
-2. Check the FAQ section
-3. Contact through CodeCanyon with your purchase code
-
-## 🙏 Credits
-
-- [Laravel](https://laravel.com) - PHP Framework
-- [Spatie](https://spatie.be) - Laravel Permission Package
-- [Bootstrap](https://getbootstrap.com) - CSS Framework
-- [Font Awesome](https://fontawesome.com) - Icons
-
----
-
-Made with ❤️ for the hospitality industry
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- CSRF protection on all forms
+- Role-based access control via Spatie Laravel Permission
+- Bcrypt password hashing & rate-limited authentication
+- Encrypted session handling & input validation
